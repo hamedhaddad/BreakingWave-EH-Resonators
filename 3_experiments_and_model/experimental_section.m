@@ -244,6 +244,57 @@ title(a, '$R_L = 10$ k$\Omega$', 'FontWeight', 'normal', 'Interpreter', 'latex')
 xlabel(a, 'frequency $f$ (Hz)', 'Interpreter', 'latex'); ylabel(a, 'power spectral density (nW/Hz)', 'Interpreter', 'latex');
 save_pdf(f, fullfile(outDir, 'random_power.pdf'));
 
+%% 10. Further numbers quoted in Sections 5 and 6 (printed and written to output/section_numbers.txt)
+hiR = Rv >= 1e3; ZT = reshape([T.zeta], 10, [])';                    % damping ratios (loads x modes)
+Fr = zeros(nT, 1); Phi = zeros(nT, 1); P1e = Fr; P1a = Fr;
+for i = 1:nT
+    Fr(i) = std(T(i).F);                                                % RMS of the measured force record
+    Phi(i) = M(i).Pband(2) / sum(M(i).Pband);                           % share of the power above 40 Hz
+    b1 = M(i).fv >= 1 & M(i).fv <= 100; P1e(i) = trapz(M(i).fv(b1), M(i).Sexp(b1)) * 1e9;
+    P1a(i) = trapz(fg, M(i).San) * 1e9;                                 % model, 1-100 Hz
+end
+% electrical damping of the loads: zeta_e,r = theta^2 phi_1r^2 R / (2 w_r (1 + (w_r R Cp)^2))
+ze = 0;
+for i = 1:nT
+    an = prototype(ALPHA, KC, ETA, 10, T(i).zeta); wr = an.wr;
+    ze = max([ze; an.theta(1)^2 * an.phi(1, :)'.^2 * T(i).R ./ (2 * wr .* (1 + (wr * T(i).R * an.Cp).^2))]);
+end
+% magnitude errors (dB) of the model against the measurement
+dB = @(a, b) abs(20 * log10(abs(a) ./ abs(b)));
+t = T(i10); Aan = interp1(fg, acc(:, 1), t.f); lo = t.f >= 1 & t.f <= 40; up = t.f > 40 & t.f <= 100;
+eAlo = median(dB(Aan(lo), t.A(lo, 1))); eAhi = median(dB(Aan(up), t.A(up, 1)));
+eVlo = []; eVhi = []; vpk = [];
+for i = find(hiR)
+    t = T(i); Van = interp1(fg, M(i).Va, t.f);
+    lo = t.f >= 5 & t.f <= 40; mid = t.f > 40 & t.f <= 90;
+    eVlo = [eVlo; dB(Van(lo), t.V(lo))]; eVhi = [eVhi; dB(Van(mid), t.V(mid))]; %#ok<AGROW>
+    an = prototype(ALPHA, KC, ETA, 10, t.zeta); r = zeros(1, 10);
+    for q = 1:10
+        bm = abs(t.f - FN(q)) <= 0.3; ba = abs(fg - an.fn(q)) <= 0.3;
+        r(q) = 20 * log10(max(abs(M(i).Va(ba))) / max(abs(t.V(bm))));
+    end
+    vpk = [vpk; r]; %#ok<AGROW>
+end
+ac = vpk(:, 1:5); op = vpk(:, 6:10);
+ch1 = prototype(ALPHA, KC, ETA, 10, 0.003, true); kq = diag(ch1.K) - 2 * KC; kq([1 end]) = kq([1 end]) + KC;
+txt = {sprintf('theta: %.2f +- %.2f uN/V, coefficient of variation %.1f %%', THETA * 1e6, THETA_SD * 1e6, 100 * THETA_SD / THETA), ...
+       sprintf('damping ratios with the MFC (mean over loads): %.2f-%.2f %%; all loads: %.4f-%.4f; largest variation between loads (max-min)/mean %.0f %%, std/mean %.0f %%', ...
+               100 * min(ZETA), 100 * max(ZETA), min(ZT(:)), max(ZT(:)), 100 * max((max(ZT) - min(ZT)) ./ mean(ZT)), 100 * max(std(ZT, 1) ./ mean(ZT))), ...
+       sprintf('largest electrical damping ratio zeta_e,r: %.1e', ze), ...
+       sprintf('RMS of the measured shaker force: %.2f N (median of the loads), %.2f-%.2f N', median(Fr), min(Fr), max(Fr)), ...
+       sprintf('share of the measured power above 40 Hz: mean %.0f %% (all loads), %.0f %% (loads >= 1 kOhm)', 100 * mean(Phi), 100 * mean(Phi(hiR))), ...
+       sprintf('measured local beam modes: %s Hz; highest global mode / lowest local mode %.2f', sprintf('%.1f ', FHI), FN(10) / min(FHI)), ...
+       sprintf('tuned model: m = %.3f kg, M = %.3f kg, K_1 = %.3f kN/m (MFC), K = %.3f kN/m (bare)', ch1.M(1, 1), ch1.M(2, 2), kq(1) / 1e3, kq(3) / 1e3), ...
+       sprintf('power 5-40 Hz, model/test (loads >= 1 kOhm): %.2f-%.2f', min([M(hiR).Pan] ./ [M(hiR).Pexp]), max([M(hiR).Pan] ./ [M(hiR).Pexp])), ...
+       sprintf('power 1-100 Hz at 10 kOhm: test %.1f nW, model %.2f nW; test/model (loads >= 1 kOhm) %.1f-%.1f', ...
+               P1e(i10), P1a(i10), min(P1e(hiR) ./ P1a(hiR)), max(P1e(hiR) ./ P1a(hiR))), ...
+       sprintf('median magnitude error, accelerance at the driving point (10 kOhm): %.1f dB (1-40 Hz), %.1f dB (40-100 Hz)', eAlo, eAhi), ...
+       sprintf('median magnitude error, voltage (loads >= 1 kOhm): %.1f dB (5-40 Hz), %.1f dB (40-90 Hz)', median(eVlo), median(eVhi)), ...
+       sprintf('peak voltage model/test, acoustic modes 1-5 (loads >= 1 kOhm): %.1f to %.1f dB (median %.1f dB, power factor %.1f); optical modes 6-10 within %.1f dB', ...
+               min(ac(:)), max(ac(:)), median(ac(:)), 10^(median(ac(:)) / 10), max(abs(op(:))))};
+fprintf('%s\n', txt{:});
+fid = fopen(fullfile(outDir, 'section_numbers.txt'), 'w'); fprintf(fid, '%s\n', txt{:}); fclose(fid);
+
 set(groot, 'defaultTextInterpreter', 'remove', 'defaultAxesTickLabelInterpreter', 'remove', ...
            'defaultLegendInterpreter', 'remove');
 end

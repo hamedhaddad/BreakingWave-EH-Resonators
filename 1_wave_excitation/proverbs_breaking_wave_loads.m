@@ -260,6 +260,26 @@ fprintf('Rise time (lab): median %.2f ms (5-95%%: %.2f-%.2f ms)\n', ...
         1e3 * median(tr), 1e3 * prctile_local(tr, 5), 1e3 * prctile_local(tr, 95));
 fprintf('Impact duration (lab): median %.1f ms (5-95%%: %.1f-%.1f ms)\n', ...
         1e3 * median(td), 1e3 * prctile_local(td, 5), 1e3 * prctile_local(td, 95));
+% numbers quoted in Section 3
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'common'));
+fd = (0.2:0.01:100)'; Gd = wave_psd(fd, wave_params());            % shot-noise PSD of the design study
+fprintf('RMS fluctuating force over 0-100 Hz: %.2f N (shot-noise PSD of the design study), %.2f N (1 h record)\n', ...
+        sqrt(trapz(fd, Gd)), sqrt(trapz(fw(fw <= 100), Gw(fw <= 100))));
+fprintf('PSD at 10 and 20 Hz: %.2e and %.2e N^2/Hz\n', interp1(fd, Gd, 10), interp1(fd, Gd, 20));
+fprintf('random / fixed church-roof impacts at 10 Hz: %.1f\n', interp1(fM, GM, 10) / interp1(fM, GC, 10));
+bnd = fw >= 5 & fw <= 100; GMw = interp1(fM, GM, fw(bnd)); Gw4 = Gw(bnd);
+for k = 2:4                                            % three further one-hour records
+    t0k = cumsum(gamma_rnd_local(1 / cov_T^2, Tw_lab * cov_T^2, nW, 1)); t0k = t0k(t0k < T_sim - tq);
+    t0k = t0k(rand(size(t0k)) < Pi); [Fpk, trk, tdk] = sample(numel(t0k)); Fk = zeros(size(t));
+    for j = 1:numel(t0k)
+        i1 = floor(t0k(j) * fs) + 1; i2 = min(ceil((t0k(j) + max(tq, tdk(j))) * fs) + 1, numel(t));
+        Fk(i1:i2) = Fk(i1:i2) + union_event(t(i1:i2) - t0k(j), Fpk(j), trk(j), tdk(j), rq * A_mean, tp, tq);
+    end
+    [~, Gk] = welch_psd_local(Fk - mean(Fk), fs, 2^16); Gw4 = Gw4 + Gk(bnd);
+end
+Gw4 = Gw4 / 4; oct = @(G) movmean(G, 41);              % smoothed over +-1 Hz
+fprintf('1 h record vs shot-noise model, 5-100 Hz (smoothed over 2 Hz): max %.0f %% (one record), %.0f %% (mean of four records)\n', ...
+        100 * max(abs(oct(Gw(bnd)) ./ oct(GMw) - 1)), 100 * max(abs(oct(Gw4) ./ oct(GMw) - 1)));
 
 % restore MATLAB's default text interpreters
 set(groot, 'defaultTextInterpreter', 'remove', 'defaultAxesTickLabelInterpreter', 'remove', ...

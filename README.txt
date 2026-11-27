@@ -21,6 +21,7 @@ All computations and plotted figures of the paper are produced by the MATLAB fil
       mac.pdf                    Fig. 13
       random_power.pdf           Fig. 14
       tuned_parameters.mat       alpha, k, eta and theta, which are used in folders 4 and 5
+      section_numbers.txt        further numbers quoted in Sections 5 and 6 (also printed)
    The stiffness factor alpha and the spring rate k are tuned on the ten natural frequencies measured with the MFC pair on beam 1, and the efficiency eta is obtained from the measured coupling theta. The natural frequencies, damping ratios and mode shapes of the structure without the transducer are identified from the 20 roving-hammer runs in the folder "data/hammer" by modal curve fitting (a single-mode fit of the four FRFs of each run, and a least-squares fit of the mode shapes to the modal constants of all runs). They are used for comparison with the tuned model, including the MAC of the mode shapes. The measured hammer FRFs are not plotted.
 
    data
@@ -32,12 +33,16 @@ All computations and plotted figures of the paper are produced by the MATLAB fil
 4_design
    run_wave_design.m, then fig_design.m
    Two-stage design of Section 7. The wave acts on the impact plate in front of mass 1, whose area is the same for every design, so the mean peak force (10 N) does not depend on the design variables. Stage 1: the attainable power P*(n) and the total mass of the optimised chains for n = 1 to 100; the number of resonators n_opt is the one closest to the ideal point (full power, no added mass) on the normalised power-mass curve. Stage 2: Pareto front of maximum power and minimum displacement of the impact face at n_opt, and the selected designs D1 to D3. The settings are defined before running: pop and gens for the Pareto search (default 100 and 120); ga_gens (default 50); n_list for the chain lengths (default 1 to 100); mono = true removes the steel block. One run takes about 30 minutes to a few hours. The results are saved as csv files (stage1_number_of_resonators.csv, deterministic_optimum.csv, pareto_designs.csv, selected_designs.csv) and as design_results.mat, from which fig_design.m draws the design figures in the folder "figures": number_of_resonators.pdf (Fig. 17) and design_pareto.pdf (Fig. 18). Instructions: 4_design/OPTIMISATION_INSTRUCTIONS.txt.
+   export_design_numbers.m writes the numbers of Section 7 to paper_numbers.txt. design_checks.m (after run_wave_design.m) writes design_checks.txt: the selected design for PR weights 40:60 and 60:40, the selected designs with the integration extended to 500 Hz, the best common load, and the limits and static displacement of the test structure. stage1_without_steel_block.csv is Stage 1 repeated with mono = true (no steel block, run in a copy of the folder so that the main results are not overwritten).
    When the Global Optimization Toolbox is available, ga (followed by fminsearch) and gamultiobj are used; otherwise, the genetic algorithms in ga_opt.m and nsga2.m are used. As genetic algorithms are random, a new run gives a very similar, but not identical, Pareto front.
    PEH_resonant_excitation_geom.m and PEH_LHS_geometry_sampling.m are the original geometry and limit files on which the design model is based.
 
 5_peak_factor
-   run_peak_study.m
+   run_peak_study.m (results in peak_study.csv)
    Time-domain check of the mean power and RMS displacement formulas and the peak factors of Sections 3 and 7. The functions of folder 4 are used.
+
+Force spectrum
+   The shot-noise PSD of the impact train used in folders 2, 4 and 5 is stored in common/proverbs_psd_data.m. It is recreated by running proverbs_psd_table without output arguments (20000 Monte Carlo impacts, rng(7, 'twister')).
 
 Order of running
    Folder 3 should be run before folders 4 and 5, since the tuned parameters are read from 3_experiments_and_model/output/tuned_parameters.mat. If this file does not exist, the tuned values given in the paper are used.

@@ -1,0 +1,12 @@
+theta: 23.49 +- 0.29 uN/V, coefficient of variation 1.2 %
+damping ratios with the MFC (mean over loads): 0.08-0.48 %; all loads: 0.0007-0.0058; largest variation between loads (max-min)/mean 54 %, std/mean 17 %
+largest electrical damping ratio zeta_e,r: 2.0e-08
+RMS of the measured shaker force: 1.58 N (median of the loads), 1.55-1.61 N
+share of the measured power above 40 Hz: mean 95 % (all loads), 95 % (loads >= 1 kOhm)
+measured local beam modes: 88.2 93.8 96.0 99.2  Hz; highest global mode / lowest local mode 0.42
+tuned model: m = 0.387 kg, M = 0.693 kg, K_1 = 1.667 kN/m (MFC), K = 1.634 kN/m (bare)
+power 5-40 Hz, model/test (loads >= 1 kOhm): 1.33-1.45
+power 1-100 Hz at 10 kOhm: test 62.9 nW, model 6.20 nW; test/model (loads >= 1 kOhm) 10.1-19.2
+median magnitude error, accelerance at the driving point (10 kOhm): 1.9 dB (1-40 Hz), 2.7 dB (40-100 Hz)
+median magnitude error, voltage (loads >= 1 kOhm): 3.1 dB (5-40 Hz), 10.5 dB (40-90 Hz)
+peak voltage model/test, acoustic modes 1-5 (loads >= 1 kOhm): 1.8 to 5.6 dB (median 3.4 dB, power factor 2.2); optical modes 6-10 within 4.9 dB

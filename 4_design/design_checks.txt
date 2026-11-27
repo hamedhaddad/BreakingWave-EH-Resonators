@@ -1,0 +1,13 @@
+PR weights 40:60 -> P 89.09 nW, u1 0.036 mm (13 % of D1 power)
+PR weights 50:50 -> P 176.40 nW, u1 0.051 mm (26 % of D1 power)
+PR weights 60:40 -> P 614.74 nW, u1 0.136 mm (89 % of D1 power)
+D*: f1 38.27 Hz, fn 75.4 Hz | 100 Hz: P 688.17 nW, u1 0.1992 mm | 500 Hz: P 688.20 nW (+0.00 %), u1 0.1992 mm (+0.01 %)
+D*: best common load 0.89 x 1/(w1 Cp) = 29.1 kOhm, P 692.95 nW (+0.69 % vs 1/(w1 Cp))
+D1: f1 38.06 Hz, fn 85.5 Hz | 100 Hz: P 691.11 nW, u1 0.1885 mm | 500 Hz: P 691.14 nW (+0.00 %), u1 0.1886 mm (+0.01 %)
+D1: best common load 0.88 x 1/(w1 Cp) = 29.0 kOhm, P 696.62 nW (+0.80 % vs 1/(w1 Cp))
+D2: f1 77.85 Hz, fn 122.0 Hz | 100 Hz: P 89.09 nW, u1 0.0355 mm | 500 Hz: P 92.52 nW (+3.85 %), u1 0.0357 mm (+0.51 %)
+D2: best common load 0.91 x 1/(w1 Cp) = 14.6 kOhm, P 89.43 nW (+0.39 % vs 1/(w1 Cp))
+D3: f1 73.49 Hz, fn 112.7 Hz | 100 Hz: P 176.40 nW, u1 0.0507 mm | 500 Hz: P 177.82 nW (+0.81 %), u1 0.0508 mm (+0.26 %)
+D3: best common load 0.91 x 1/(w1 Cp) = 15.5 kOhm, P 177.08 nW (+0.39 % vs 1/(w1 Cp))
+test geometry: P 1086.5 nW, u1 1.109 mm, sigma_tot 256 MPa, eps 1535 ue, delta_max 22.9 mm, delta/L 7.6 %, sigma_st 27 MPa, sag/L 1.4 %, L/t 100, w/L 0.17, fn/floc 0.42
+mean force of the impact train 0.282 N: static displacement of the impact face 0.067 mm = 6 % of the RMS displacement
