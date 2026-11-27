@@ -86,7 +86,8 @@ end
 % final sweep (full problem only): every n again, seeded with its own optimum, the
 % optimum of the same n without the steel block (stage1_without_steel_block.csv,
 % from a run with mono = true) and the optima of the other n of both runs
-if ~mono && exist('stage1_without_steel_block.csv', 'file')
+if ~exist('final_sweep', 'var'), final_sweep = true; end   % false: skip it (e.g. Stage 2 only with reuse_stage1)
+if final_sweep && ~mono && exist('stage1_without_steel_block.csv', 'file')
     t3 = tic; c3 = cputime; e3 = DESIGN_EVALS;
     YM = readmatrix('stage1_without_steel_block.csv'); YM = YM(:, 1:8);
     for j = 1:numel(n_list)
@@ -121,11 +122,20 @@ X0 = BN([ik, setdiff(1:size(BN, 1), ik)], 1:7); X0(:, 1) = n_opt;
 topt = toc(t2); copt = cputime - c2; eopt = DESIGN_EVALS - e2;
 CHAIN_GRID_FAST = false;
 ok = all(G <= 0, 2); X = X(ok, :);
+% archive: the initial designs (D* and the Stage 1 optima at n_opt) that satisfy all
+% limits on the full grid are added, and only the non-dominated designs are kept
+for i = 1:size(X0, 1)
+    [~, Gi] = fun(X0(i, :)); if all(Gi <= 0), X = [X; X0(i, :)]; end %#ok<AGROW>
+end
 P = zeros(size(X, 1), 1); U = P; S = P; Ep = P; Dm = P; Ms = P;
 for i = 1:size(X, 1)
     [Fi, ~, d] = fun(X(i, :)); P(i) = -Fi(1); U(i) = Fi(2); S(i) = d.lim.sigma_tot / 1e6; Ep(i) = d.lim.eps_p * 1e6;
     Dm(i) = d.lim.delta_max * 1e3; Ms(i) = d.mass;
 end
+nd = true(size(P));
+for i = 1:numel(P), nd(i) = ~any((P >= P(i) & U <= U(i)) & (P > P(i) | U < U(i))); end
+[~, iu] = unique(round([P U], 6), 'rows', 'stable'); keep = false(size(P)); keep(iu) = true; nd = nd & keep;
+X = X(nd, :); P = P(nd); U = U(nd); S = S(nd); Ep = Ep(nd); Dm = Dm(nd); Ms = Ms(nd);
 fprintf('GA at n = %d: %.0f s, %d Pareto designs\n', n_opt, topt, size(X, 1));
 fid = fopen('pareto_designs.csv', 'w'); fprintf(fid, '%s,', names{1:end - 1}); fprintf(fid, '%s\n', names{end});
 fprintf(fid, [repmat('%.6g,', 1, 11) '%.6g\n'], [X, P, U, S, Ep, Ms]'); fclose(fid);

@@ -54,7 +54,7 @@ a = fig_axes(f, 0.65, 0.5, 3.15, 2.65); set(a, 'XScale', 'log', 'YScale', 'log')
 fig_cscatter(a, U, P, R.front_Ep(:) / R.lim_eps, GMAP, 3);
 plot(a, R.ref_u1, R.ref_P, 'o', 'Color', S.C1, 'MarkerFaceColor', S.C1, 'MarkerSize', 4);
 text(a, R.ref_u1, R.ref_P * 0.6, {'test', 'structure'}, 'FontSize', 7.5, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Interpreter', 'latex');
-off = [0.55 1.1; 1.15 1.0; 1.15 0.82];
+off = [1.12 0.97; 1.15 1.0; 1.15 0.82];
 for j = 1:3
     text(a, U(sel(j)) * off(j, 1), P(sel(j)) * off(j, 2), sprintf('D%d', j), 'FontSize', 7.5, 'Interpreter', 'latex');
 end

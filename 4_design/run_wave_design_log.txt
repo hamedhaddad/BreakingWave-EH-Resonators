@@ -1,105 +1,16 @@
-test geometry: P = 1086.54 nW, RMS x1 = 1.109 mm, root stress 256 MPa, MFC strain 1535 ue
- 
-Exiting: Maximum number of function evaluations has been exceeded
-         - increase MaxFunEvals option.
-         Current function value: -5.006257 
 
-n =   1: P* =  149.34 nW with RMS x1 = 0.109 mm (13.8 s, CPU 37.8 s, 2951 evaluations)
-n =   2: P* =  240.05 nW with RMS x1 = 0.116 mm (12.4 s, CPU 43.5 s, 2705 evaluations)
-n =   3: P* =  286.40 nW with RMS x1 = 0.123 mm (11.9 s, CPU 41.4 s, 2670 evaluations)
-n =   4: P* =  321.87 nW with RMS x1 = 0.123 mm (7.1 s, CPU 34.6 s, 2667 evaluations)
-n =   5: P* =  362.08 nW with RMS x1 = 0.124 mm (8.6 s, CPU 36.7 s, 2638 evaluations)
-n =   7: P* =  423.41 nW with RMS x1 = 0.129 mm (17.9 s, CPU 46.7 s, 2771 evaluations)
-n =  10: P* =  473.29 nW with RMS x1 = 0.147 mm (15.6 s, CPU 58.2 s, 2576 evaluations)
-n =  15: P* =  543.65 nW with RMS x1 = 0.148 mm (38.2 s, CPU 100.5 s, 2863 evaluations)
-n =  20: P* =  595.74 nW with RMS x1 = 0.164 mm (46.4 s, CPU 118.3 s, 2559 evaluations)
-n =  25: P* =  643.74 nW with RMS x1 = 0.173 mm (67.2 s, CPU 173.5 s, 2823 evaluations)
-n =  30: P* =  655.17 nW with RMS x1 = 0.174 mm (84.8 s, CPU 242.8 s, 2844 evaluations)
-n =  40: P* =  744.33 nW with RMS x1 = 0.190 mm (127.0 s, CPU 377.2 s, 2883 evaluations)
-n =  50: P* =  780.20 nW with RMS x1 = 0.197 mm (219.4 s, CPU 646.3 s, 2708 evaluations)
-n =  60: P* =  796.83 nW with RMS x1 = 0.198 mm (290.8 s, CPU 863.0 s, 2661 evaluations)
-n =  70: P* =  812.09 nW with RMS x1 = 0.205 mm (372.1 s, CPU 1108.8 s, 2654 evaluations)
-n =  85: P* =  825.08 nW with RMS x1 = 0.213 mm (405.2 s, CPU 1393.5 s, 2514 evaluations)
-n = 100: P* =  977.60 nW with RMS x1 = 0.200 mm (437.8 s, CPU 1641.8 s, 2717 evaluations)
- 
-Exiting: Maximum number of function evaluations has been exceeded
-         - increase MaxFunEvals option.
-         Current function value: -5.022262 
-
-n =   1 (second sweep): P* =  151.75 nW (first sweep  149.34 nW) with RMS x1 = 0.107 mm
-n =   2 (second sweep): P* =  243.91 nW (first sweep  240.05 nW) with RMS x1 = 0.122 mm
-n =   3 (second sweep): P* =  286.80 nW (first sweep  286.40 nW) with RMS x1 = 0.123 mm
- 
-Exiting: Maximum number of function evaluations has been exceeded
-         - increase MaxFunEvals option.
-         Current function value: -5.782647 
-
-n =   4 (second sweep): P* =  324.58 nW (first sweep  321.87 nW) with RMS x1 = 0.121 mm
-n =   5 (second sweep): P* =  362.08 nW (first sweep  362.08 nW) with RMS x1 = 0.124 mm
- 
-Exiting: Maximum number of function evaluations has been exceeded
-         - increase MaxFunEvals option.
-         Current function value: -6.048686 
-
-n =   7 (second sweep): P* =  423.50 nW (first sweep  423.41 nW) with RMS x1 = 0.129 mm
-n =  10 (second sweep): P* =  477.89 nW (first sweep  473.29 nW) with RMS x1 = 0.149 mm
-n =  15 (second sweep): P* =  543.82 nW (first sweep  543.65 nW) with RMS x1 = 0.148 mm
-n =  20 (second sweep): P* =  595.74 nW (first sweep  595.74 nW) with RMS x1 = 0.164 mm
-n =  25 (second sweep): P* =  643.91 nW (first sweep  643.74 nW) with RMS x1 = 0.173 mm
-n =  30 (second sweep): P* =  655.76 nW (first sweep  655.17 nW) with RMS x1 = 0.173 mm
- 
-Exiting: Maximum number of function evaluations has been exceeded
-         - increase MaxFunEvals option.
-         Current function value: -6.612809 
-
-n =  40 (second sweep): P* =  744.43 nW (first sweep  744.33 nW) with RMS x1 = 0.190 mm
-n =  50 (second sweep): P* =  794.54 nW (first sweep  780.20 nW) with RMS x1 = 0.199 mm
-n =  60 (second sweep): P* =  799.44 nW (first sweep  796.83 nW) with RMS x1 = 0.200 mm
-n =  70 (second sweep): P* =  812.09 nW (first sweep  812.09 nW) with RMS x1 = 0.205 mm
-n =  85 (second sweep): P* =  825.08 nW (first sweep  825.08 nW) with RMS x1 = 0.213 mm
-n = 100 (second sweep): P* =  977.60 nW (first sweep  977.60 nW) with RMS x1 = 0.200 mm
-P*(1) = 151.8 nW, P*(100) = 977.6 nW; selected n_opt = 25: P* = 643.9 nW (66 % of P*(100)) with 8.1 kg (34 % of the mass) (4330 s)
-GA at n = 25: 431 s, 34 Pareto designs
-design                   n        k    a_m1    a_m2    a_m3    b_m3       L |    P (nW)  d1 (mm) sig MPa eps ue | mass kg
-D1 max power            25     4822  0.0155  0.0071  0.0318  0.0045  0.2364 |    645.40    0.177      88    496 | 7.99
-D2 min displacement     25    11465  0.0157  0.0092  0.0459  0.0060  0.2042 |     81.89    0.035      31    171 | 12.47
-D3 balanced (PR)        25     8862  0.0164  0.0079  0.0326  0.0060  0.2029 |    162.39    0.048      43    236 | 9.33
-
-Computing time
-System: PCWIN64, 6 computational threads, MATLAB 25.2.0.2998904 (R2025b)
-Stage 1 (17 chain lengths): wall-clock 4330.3 s, CPU 13742.4 s, 92481 evaluations (46.82 ms per evaluation)
-Stage 2 (n = 25, population 100, 120 generations): wall-clock 431.4 s, CPU 1952.1 s, 23615 evaluations (18.27 ms per evaluation)
-Total: wall-clock 4764.6 s (79.4 min), CPU 15701.5 s, 116134 evaluations
-
----- final sweep and Stage 2 (reuse_stage1 = true, seeded with stage1_without_steel_block.csv)
+---- Stage 2 rerun with the archive of the initial designs (reuse_stage1 = true, final_sweep = false)
 test geometry: P = 1086.54 nW, RMS x1 = 1.109 mm, root stress 256 MPa, MFC strain 1535 ue
 Stage 1 read from design_results.mat (17 chain lengths)
-n =   1 (final sweep): P* =  153.76 nW (before  151.75 nW, without steel block  153.60 nW)
-n =   2 (final sweep): P* =  262.26 nW (before  243.91 nW, without steel block  255.77 nW)
-n =   3 (final sweep): P* =  302.01 nW (before  286.80 nW, without steel block  270.82 nW)
-n =   4 (final sweep): P* =  333.26 nW (before  324.58 nW, without steel block  328.14 nW)
-n =   5 (final sweep): P* =  363.17 nW (before  362.08 nW, without steel block  362.88 nW)
-n =   7 (final sweep): P* =  423.50 nW (before  423.50 nW, without steel block  412.78 nW)
-n =  10 (final sweep): P* =  477.89 nW (before  477.89 nW, without steel block  463.65 nW)
-n =  15 (final sweep): P* =  560.59 nW (before  543.82 nW, without steel block  558.31 nW)
-n =  20 (final sweep): P* =  628.49 nW (before  595.74 nW, without steel block  628.48 nW)
-n =  25 (final sweep): P* =  674.54 nW (before  643.91 nW, without steel block  674.48 nW)
-n =  30 (final sweep): P* =  735.23 nW (before  655.76 nW, without steel block  720.31 nW)
-n =  40 (final sweep): P* =  801.28 nW (before  744.43 nW, without steel block  801.24 nW)
-n =  50 (final sweep): P* =  822.36 nW (before  794.54 nW, without steel block  822.35 nW)
-n =  60 (final sweep): P* =  867.36 nW (before  799.44 nW, without steel block  867.23 nW)
-n =  70 (final sweep): P* =  895.00 nW (before  812.09 nW, without steel block  894.93 nW)
-n =  85 (final sweep): P* =  917.37 nW (before  825.08 nW, without steel block  917.38 nW)
-n = 100 (final sweep): P* =  977.60 nW (before  977.60 nW, without steel block  938.39 nW)
-P*(1) = 153.8 nW, P*(100) = 977.6 nW; selected n_opt = 20: P* = 628.5 nW (64 % of P*(100)) with 5.4 kg (22 % of the mass) (6499 s)
-GA at n = 20: 417 s, 33 Pareto designs
+P*(1) = 155.0 nW, P*(100) = 956.7 nW; selected n_opt = 30: P* = 679.7 nW (71 % of P*(100)) with 11.1 kg (32 % of the mass) (7115 s)
+GA at n = 30: 573 s, 35 Pareto designs
 design                   n        k    a_m1    a_m2    a_m3    b_m3       L |    P (nW)  d1 (mm) sig MPa eps ue | mass kg
-D1 max power            20     7168  0.0156  0.0002  0.0314  0.0041  0.2060 |    617.89    0.145      87    497 | 5.24
-D2 min displacement     20    20000  0.0150  0.0242  0.0448  0.0060  0.2042 |     20.38    0.027      26    141 | 11.76
-D3 balanced (PR)        20    11937  0.0155  0.0048  0.0317  0.0058  0.2033 |    166.07    0.051      44    243 | 6.92
+D1 max power            30     4387  0.0150  0.0015  0.0310  0.0048  0.2728 |    679.70    0.222      89    500 | 11.07
+D2 min displacement     30    11780  0.0256  0.0099  0.0495  0.0060  0.2027 |     73.83    0.034      32    174 | 20.40
+D3 balanced (PR)        30     5546  0.0159  0.0040  0.0312  0.0043  0.2092 |    614.13    0.137      83    473 | 8.29
 
 Computing time
 System: PCWIN64, 6 computational threads, MATLAB 25.2.0.2998904 (R2025b)
-Stage 1 (17 chain lengths): wall-clock 6498.7 s, CPU 23176.5 s, 137376 evaluations (47.31 ms per evaluation)
-Stage 2 (n = 20, population 100, 120 generations): wall-clock 417.1 s, CPU 1817.3 s, 23569 evaluations (17.70 ms per evaluation)
-Total: wall-clock 9086.3 s (151.4 min), CPU 34433.7 s, 160982 evaluations
+Stage 1 (17 chain lengths): wall-clock 7114.9 s, CPU 23412.5 s, 137040 evaluations (51.92 ms per evaluation)
+Stage 2 (n = 30, population 100, 120 generations): wall-clock 573.1 s, CPU 2545.6 s, 23310 evaluations (24.58 ms per evaluation)
+Total: wall-clock 7690.5 s (128.2 min), CPU 25968.5 s, 160412 evaluations

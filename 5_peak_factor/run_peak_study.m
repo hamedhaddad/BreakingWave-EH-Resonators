@@ -18,12 +18,13 @@ X = [10, K_REF, 0.030, 0.027, 0.050, 0.003, 0.300];
 while size(X, 1) < nd
     x = lb + rand(1, 7) .* (ub - lb); x(1) = randi(40); X = [X; x]; %#ok<AGROW>
 end
-res = zeros(nd, 8);
+res = zeros(nd, 8); tim = zeros(nd, 4);   % wall-clock and CPU time (s): spectral, time domain
 for j = 1:nd
     x = X(j, :); x(1) = round(x(1));
     ch = chain_design(x, kr, eta, 0.003); wj = w;   % same 10 N mean peak force for every design
     R = 1 / (2 * pi * ch.fn(1) * ch.Cp);
-    h = harvest(ch, R, wj);
+    t0 = tic; c0 = cputime; for q = 1:20, h = harvest(ch, R, wj); end; tim(j, 1:2) = [toc(t0), cputime - c0] / 20;
+    t0 = tic; c0 = cputime;
     f = (0:NIR / 2)' * FS / NIR; f(1) = 1e-6;
     [Xf, Vf] = ch.frf(f, R);
     irx = real(ifft([Xf; conj(Xf(end - 1:-1:2, :))])) * FS;      % impulse responses (m/(N s))
@@ -44,6 +45,7 @@ for j = 1:nd
         vi = real(ifft(FF .* fft(irv(:, i), N))) / FS; vi = vi(k0 + 1:numel(F));
         Ptd = Ptd + var(vi) / R;
     end
+    tim(j, 3:4) = [toc(t0), cputime - c0];
     res(j, :) = [x(1), max(gi), 100 * (sd1 / h.u1 - 1), 100 * (Ptd / h.P - 1), ch.fn(end), h.P * 1e9, ...
                  100 * (sd1 / (h.u1 * sqrt(cr)) - 1), 100 * (Ptd / (h.P * cr) - 1)];
     fprintf('design %2d, n = %2d: g_max = %.2f, error of delta_1 %.1f %%, error of P %.1f %% (f_n = %.0f Hz); for the record''s own mean-square peak: %.1f %%, %.1f %%\n', ...
@@ -52,3 +54,8 @@ end
 fid = fopen('peak_study.csv', 'w'); fprintf(fid, 'n,g_max,err_delta1_pct,err_P_pct,fn_Hz,P_nW,err_delta1_rec_pct,err_P_rec_pct\n');
 fprintf(fid, '%d,%.4g,%.4g,%.4g,%.4g,%.4g,%.4g,%.4g\n', res'); fclose(fid);
 fprintf('peak factor g_max: %.1f to %.1f\n', min(res(:, 2)), max(res(:, 2)));
+fprintf('computing time per design (median): spectral %.3f s (CPU %.3f s), time domain (%d s record) %.1f s (CPU %.1f s), ratio %.0f (CPU %.0f)\n', ...
+        median(tim(:, 1)), median(tim(:, 2)), trec, median(tim(:, 3)), median(tim(:, 4)), median(tim(:, 3) ./ tim(:, 1)), median(tim(:, 4) ./ max(tim(:, 2), 1e-3)));
+fid = fopen('computing_time.txt', 'w'); fprintf(fid, 'System: %s, %d computational threads, MATLAB %s\n', computer, maxNumCompThreads, version);
+fprintf(fid, 'design, n, spectral wall-clock (s), spectral CPU (s), time-domain wall-clock (s), time-domain CPU (s)\n');
+fprintf(fid, '%d, %d, %.4f, %.4f, %.2f, %.2f\n', [(1:nd)', res(:, 1), tim]'); fclose(fid);
