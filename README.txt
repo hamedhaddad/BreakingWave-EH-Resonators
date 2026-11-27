@@ -1,6 +1,6 @@
 MATLAB code for "Breaking-Wave Energy Harvesting through Periodic Resonator Design"
 
-All computations and plotted figures of the paper are produced by the MATLAB files in this folder. The results used in the paper are included (csv, mat, txt and pdf files in each folder), as obtained with MATLAB R2025b (Windows, 6 threads); they are recreated by running the files. All random streams are seeded with rng(seed, 'twister'). Each main file is run from inside its own folder. The functions shared by the folders are stored in the folder "common", which is added to the path automatically.
+All computations and plotted figures of the paper are produced by the MATLAB files in this folder. The results used in the paper are included (csv, mat, txt and pdf files in each folder), as obtained with MATLAB R2025b on a laptop with an Intel Core i9-13900H processor (14 cores) and 32 GB of RAM, Windows 11, with six computational threads; they are recreated by running the files. All random streams are seeded with rng(seed, 'twister'). Each main file is run from inside its own folder. The functions shared by the folders are stored in the folder "common", which is added to the path automatically.
 
 1_wave_excitation
    proverbs_breaking_wave_loads.m
