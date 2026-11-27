@@ -1,0 +1,14 @@
+test geometry: P = 1112.61 nW, RMS x1 = 1.122 mm, root stress 259 MPa, MFC strain 1551 ue
+Stage 1 read from design_results.mat (17 chain lengths)
+P*(1) = 147.4 nW, P*(100) = 978.4 nW; selected n_opt = 25: P* = 674.9 nW (69 % of P*(100)) with 7.8 kg (27 % of the mass) (2478 s)
+GA at n = 25: 502 s, 33 Pareto designs
+design                   n        k    a_m1    a_m2    a_m3    b_m3       L |    P (nW)  d1 (mm) sig MPa eps ue | mass kg
+D1 max power            25     6291  0.0151  0.0054  0.0311  0.0045  0.2517 |    673.83    0.201      88    499 | 8.15
+D2 min displacement     25     8511  0.0207  0.0097  0.0472  0.0060  0.2011 |     89.35    0.037      34    189 | 14.01
+D3 balanced (PR)        25     5622  0.0157  0.0066  0.0314  0.0045  0.2054 |    523.39    0.119      78    441 | 7.06
+
+Computing time
+System: PCWIN64, 6 computational threads, MATLAB 25.2.0.2998904 (R2025b)
+Stage 1 (17 chain lengths): wall-clock 2478.3 s, CPU 10066.1 s, 46662 evaluations (53.11 ms per evaluation)
+Stage 2 (n = 25, population 100, 120 generations): wall-clock 502.2 s, CPU 1942.3 s, 23549 evaluations (21.33 ms per evaluation)
+Total: wall-clock 2983.0 s (49.7 min), CPU 12014.6 s, 70248 evaluations

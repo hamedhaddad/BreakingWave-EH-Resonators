@@ -1,0 +1,6 @@
+# Not part of the code and results repository
+paper_overleaf/
+_pre_rng_backup/
+*.asv
+*.autosave
+*~

@@ -1,0 +1,107 @@
+OPTIMISATION OF THE PERIODIC HARVESTER (Section 7 of the paper)
+================================================================
+
+1. What the optimisation does
+-----------------------------
+The design follows the framework of Fig. 15 of the paper.
+
+Stage 1 - number of resonators
+   For every chain length n in n_list (default 1 to 100), the six continuous
+   variables d_c = [k, a_m1, a_m2, a_m3, b_m3, L] are optimised for the largest
+   mean power P*(n), with the RMS displacement of the impact face not larger
+   than that of the test structure and with all design limits satisfied
+   (genetic algorithm followed by a Nelder-Mead refinement). The total mass of
+   the beams, tip blocks and MFCs of each optimum is also computed.
+   The power and the mass are normalised between n = 1 and n = 100 (r_P, r_M),
+   and n_opt is the chain length closest to the ideal point (r_M, r_P) = (0, 1),
+   i.e. full power without added mass. The optimum at n_opt is D*.
+
+Stage 2 - geometry at n_opt
+   Multi-objective genetic algorithm (NSGA-II) at n = n_opt: maximum mean
+   power and minimum RMS displacement of the impact face, subject to all
+   design limits. Three designs are taken from the Pareto front:
+   D1 maximum power, D2 minimum displacement, D3 compromise (Perfection Rate).
+
+The wave force (mean peak 10 N) acts on the impact plate in front of mass 1.
+Its area is the same for every design, so the force does not depend on the
+design variables.
+
+
+2. How to run
+-------------
+1) Run 3_experiments_and_model/experimental_section.m first. It writes
+   3_experiments_and_model/output/tuned_parameters.mat (alpha, k, eta), which
+   the optimisation reads. If this file does not exist, the tuned values of
+   the paper are used (alpha = 0.6536, k = 6384.6 N/m, eta = 0.03877).
+
+2) In MATLAB, go to the folder 4_design and type:
+      run_wave_design
+   The default settings are those of the paper. To change them, define the
+   variables before running, for example:
+      n_list = [1 2 5 10 20 30 50 100]; pop = 60; gens = 60; ga_gens = 30;
+      run_wave_design
+   Settings:
+      n_list    chain lengths of Stage 1 (default [1 2 3 4 5 7 10 15 20 25 30 40 50 60 70 85 100])
+      ga_gens   generations of the genetic algorithm of Stage 1 (default 50)
+      pop, gens population and generations of NSGA-II in Stage 2 (default 100, 120)
+      mono      true: no steel block (a_m2 = 0, equal masses); default false
+   Running time: about 20 to 40 minutes for the default settings (Stage 1
+   takes most of it). The Global Optimization Toolbox (ga, gamultiobj) is used
+   when it is installed; otherwise the files ga_opt.m and nsga2.m in this
+   folder are used, and no toolbox is needed.
+
+3) Then type:
+      fig_design
+   This reads design_results.mat and writes the figures to the folder
+   "figures" with the same names as in the paper:
+      number_of_resonators.pdf   Fig. 17 (Stage 1)
+      design_pareto.pdf          Fig. 18 (Stage 2)
+
+
+3. Output files (written in 4_design)
+-------------------------------------
+   stage1_number_of_resonators.csv  n, optimised variables, P*(n) (nW), RMS
+                                    displacement (mm), root stress (MPa), MFC
+                                    strain (microstrain), mass (kg), r_P, r_M
+                                    and the distance to the ideal point
+   deterministic_optimum.csv        design variables of D* (at n_opt)
+   pareto_designs.csv               all designs of the Pareto front (Stage 2)
+   selected_designs.csv             D1, D2 and D3 (Table 7 of the paper)
+   design_results.mat               all results, read by fig_design.m
+   The test-structure values, P*(n), n_opt and the selected designs are also
+   printed in the Command Window.
+
+
+4. What is what (files in 4_design)
+-----------------------------------
+   run_wave_design.m        main file: Stage 1, selection of n_opt, Stage 2
+   fig_design.m             figures of Section 7 from design_results.mat
+   design_objectives.m      objectives and constraints of one design: mean
+                            power and RMS displacement of the impact face
+                            (frequency domain), limits, validity f_n/f_loc
+   design_bounds.m          lower and upper bounds of the design variables (Table 5)
+   design_limits.m          stress, strain, deflection and geometric limits
+                            (Table 6), peak factor g_p = 20
+   best_for_n.m             Stage 1 for one n: genetic algorithm + Nelder-Mead
+   bn_cost.m                penalised cost used by best_for_n.m
+   pareto_ga.m              Stage 2: gamultiobj, or nsga2.m without the toolbox
+   nsga2.m                  NSGA-II (no toolbox)
+   ga_opt.m                 real-coded genetic algorithm (no toolbox)
+   has_gatoolbox.m          checks whether the Global Optimization Toolbox is installed
+   fe_local_mode.m,
+   fe_build.m               lowest local mode of a beam with fixed spring
+                            attachment points (validity limit f_n/f_loc <= 0.5)
+   PEH_resonant_excitation_geom.m,
+   PEH_LHS_geometry_sampling.m
+                            original geometry and limit files on which the
+                            design model is based (not needed to run)
+
+   Functions used from the folder "common" (added to the path automatically):
+   chain_design.m           analytical model of a design (masses, stiffnesses,
+                            coupling, MFC pairs on every beam, total mass)
+   chain_cell_geometry.m    dimensions of the tip blocks from a_m1 and a_m2
+   chain_resonator.m        equivalent stiffness and mass of one beam resonator
+   harvest.m                mean power and RMS displacements under the wave load
+   wave_params.m, wave_psd.m  breaking-wave impact train and its force spectrum
+   mfc_params.m             properties of the MFC pair
+   fig_*.m                  figure style (LaTeX interpreter, colours, sizes)
