@@ -2,14 +2,14 @@ function experimental_section()
 %% Experimental section: test structure, measured data and tuned analytical model
 % Reads the original measured data in the folder 'data' (next to this file)
 % and produces, in the folder 'output':
-%   natural_frequencies.xlsx       Table 2 (hammer tests: modal parameters, tuned model without the MFC),
-%                                  Table 3 (natural frequencies with the MFC: shaker tests and models),
-%                                  Table 4 (electrical results of the harvesting tests) and the MAC matrix
-%   accelerance.pdf                Fig. 9  accelerance at masses 1, 4 and 6 (test and model)
-%   voltage_frf.pdf                Fig. 10 voltage FRFs at 1, 4 and 10 kOhm (test and model)
-%   band_structure.pdf             Fig. 11 band structure of the tuned unit cell
-%   mode_shapes.pdf                Fig. 12 global mode shapes: hammer tests and tuned model
-%   mac.pdf                        Fig. 13 MAC between the measured and analytical mode shapes
+%   natural_frequencies.xlsx       Table 2 (hammer and shaker tests), Table 3 (harvesting tests),
+%                                  Table 4 (natural frequencies of the tests and the model),
+%                                  the coupling for every load, the tuned parameters and the MAC matrix
+%   accelerance.pdf                Fig. 12 accelerance at masses 1, 4 and 6 (test and model)
+%   voltage_frf.pdf                Fig. 13 voltage FRFs at 1, 4 and 10 kOhm (test and model)
+%   band_structure.pdf             Fig. 9  band structure of the tuned unit cell
+%   mode_shapes.pdf                Fig. 10 global mode shapes: hammer tests and tuned model
+%   mac.pdf                        Fig. 11 MAC between the measured and analytical mode shapes
 %   random_power.pdf               Fig. 14 power spectral density under the random force (test and model)
 %   tuned_parameters.mat           alpha, k, eta and theta (read by 4_design and 5_peak_factor)
 % and prints the identified parameters and results in the Command Window.
@@ -80,30 +80,31 @@ fprintf('hammer test - MFC test %s %%; tuned model without MFC vs hammer test, R
         sprintf('%.1f ', 100 * (HAMMER ./ FN - 1)), rmsf(100 * (f0 ./ HAMMER - 1)));
 fprintf('MAC (diagonal) %s; largest off-diagonal %.2f\n', sprintf('%.3f ', diag(MAC)), max(MAC(~eye(10))));
 
-%% 3. Tables 2 and 3: natural frequencies (Excel)
+%% 3. Tables of the paper (Excel): Table 2 (hammer and shaker tests), Table 4 (model frequencies)
 e = @(fm, ft) round(100 * (fm ./ ft - 1), 1);
 Mode = (1:10)';
 xls = fullfile(outDir, 'natural_frequencies.xlsx');
 if exist(xls, 'file'), delete(xls); end
 Tab2 = table(Mode, round(HAMMER', 2), round(HAMMER_SD', 3), round(100 * ZH', 2), round(100 * ZH_SD', 2), HM.nobs', ...
-             round(f0', 2), e(f0, HAMMER)', ...
+             round(FN', 2), round(100 * ZETA', 2), ...
     'VariableNames', {'Mode', 'Hammer_f_mean_Hz', 'Hammer_f_std_Hz', 'Hammer_zeta_mean_pct', 'Hammer_zeta_std_pct', ...
-                      'Runs', 'Tuned_model_without_MFC_Hz', 'Error_pct'});
-writetable(Tab2, xls, 'Sheet', 'Table 2');
-writetable(table({'RMS error (%)'}, rmsf(100 * (f0 ./ HAMMER - 1)), 'VariableNames', {'Quantity', 'Tuned_model_without_MFC'}), ...
-           xls, 'Sheet', 'Table 2', 'Range', 'A14');
-Tab = table(Mode, round(FN', 2), round(100 * ZETA', 2), round(f1n', 2), e(f1n, FN)', round(f1', 2), e(f1, FN)', ...
-    'VariableNames', {'Mode', 'MFC_Test_Hz', 'MFC_zeta_pct', 'MFC_Nominal_Hz', 'MFC_Nominal_err_pct', ...
-                      'MFC_Tuned_Hz', 'MFC_Tuned_err_pct'});
-writetable(Tab, xls, 'Sheet', 'Table 3');
-writetable(table({'RMS error (%)'}, rmsf(100 * (f1n ./ FN - 1)), rmsf(100 * (f1 ./ FN - 1)), ...
-                 'VariableNames', {'Quantity', 'MFC_Nominal', 'MFC_Tuned'}), ...
-           xls, 'Sheet', 'Table 3', 'Range', 'A14');
+                      'Hammer_runs', 'Shaker_f_Hz', 'Shaker_zeta_pct'});
+writetable(Tab2, xls, 'Sheet', 'Table 2 tests');
+Tab = table(Mode, round(FN', 2), round(f1n', 2), e(f1n, FN)', round(f1', 2), e(f1, FN)', ...
+            round(HAMMER', 2), round(f0', 2), e(f0, HAMMER)', ...
+    'VariableNames', {'Mode', 'Shaker_test_Hz', 'Nominal_with_MFC_Hz', 'Nominal_err_pct', 'Tuned_with_MFC_Hz', 'Tuned_err_pct', ...
+                      'Hammer_test_Hz', 'Tuned_without_MFC_Hz', 'Tuned_without_MFC_err_pct'});
+writetable(Tab, xls, 'Sheet', 'Table 4 model');
+writetable(table({'RMS error (%)'}, rmsf(100 * (f1n ./ FN - 1)), rmsf(100 * (f1 ./ FN - 1)), rmsf(100 * (f0 ./ HAMMER - 1)), ...
+                 'VariableNames', {'Quantity', 'Nominal_with_MFC', 'Tuned_with_MFC', 'Tuned_without_MFC'}), ...
+           xls, 'Sheet', 'Table 4 model', 'Range', 'A14');
 writetable(array2table(round(MAC, 3), 'VariableNames', compose('model_%d', 1:10), 'RowNames', compose('test_%d', 1:10)), ...
            xls, 'Sheet', 'MAC', 'WriteRowNames', true);
 writetable(table(ALPHA, KC / 1e3, ETA, THETA * 1e6, THETA_SD * 1e6, ...
                  'VariableNames', {'alpha', 'k_kN_per_m', 'eta', 'theta_uN_per_V', 'theta_sd_uN_per_V'}), ...
            xls, 'Sheet', 'Tuned parameters');
+writetable(table([T.R]' / 1e3, round(per(:, 1) * 1e6, 2), round(per(:, 2) * 1e6, 2), ...
+                 'VariableNames', {'R_L_kOhm', 'theta_uN_per_V', 'theta_sd_uN_per_V'}), xls, 'Sheet', 'Coupling');
 disp(Tab2); disp(Tab);
 save(fullfile(outDir, 'tuned_parameters.mat'), 'ALPHA', 'KC', 'ETA', 'THETA');   % used by 4_design and 5_peak_factor
 
@@ -126,13 +127,12 @@ for i = 1:nT
 end
 tag = {T.tag}; Rv = [T.R]; i10 = find(strcmp(tag, '10k'));
 
-% Table 4: electrical results of the harvesting tests (Excel)
+% Table 3: harvesting tests (Excel)
 Vr = zeros(nT, 1); P0 = Vr;
 for i = 1:nT, v = T(i).v - mean(T(i).v); Vr(i) = sqrt(mean(v.^2)); P0(i) = mean(v.^2) / T(i).R; end
-Tab3 = table(Rv' / 1e3, round(per(:, 1) * 1e6, 2), round(per(:, 2) * 1e6, 2), round(Vr * 1e3, 2), ...
-             round([M.Pexp]', 3), round(P0 * 1e9, 2), ...
-    'VariableNames', {'R_L_kOhm', 'theta_uN_per_V', 'theta_sd_uN_per_V', 'V_rms_mV', 'P_5_40_nW', 'P_0_100_nW'});
-writetable(Tab3, xls, 'Sheet', 'Table 4');
+Tab3 = table(Rv' / 1e3, round(Vr * 1e3, 2), round([M.Pexp]', 3), round(P0 * 1e9, 2), ...
+    'VariableNames', {'R_L_kOhm', 'V_rms_mV', 'P_5_40_nW', 'P_0_100_nW'});
+writetable(Tab3, xls, 'Sheet', 'Table 3 harvesting');
 disp(Tab3);
 
 % band structure of the tuned unit cell (light-heavy cell, no transducer)
@@ -147,7 +147,7 @@ HI = mean(reshape([T.hi], 4, 3, []), 3); FHI = HI(:, 1)';          % measured lo
 fprintf('stop band below %.2f Hz, band gap %.1f-%.1f Hz, top of the optical band %.1f Hz\n', ...
         stopb, gap(1), gap(2), max(fb(2, :)));
 
-%% 5. Fig. 9: accelerance at masses 1, 4 and 6 (R_L = 10 kOhm)
+%% 5. Fig. 12: accelerance at masses 1, 4 and 6 (R_L = 10 kOhm)
 t = T(i10); acc = -(2 * pi * fg).^2 .* M(i10).Xa(:, [1 4 6]) / 9.81;
 f = new_fig(S.W, 5.52); labm = {'mass 1 (driving point)', 'mass 4', 'mass 6'};
 for j = 1:3
@@ -162,7 +162,7 @@ for j = 1:3
 end
 save_pdf(f, fullfile(outDir, 'accelerance.pdf'));
 
-%% 6. Fig. 10: voltage FRFs at 1, 4 and 10 kOhm
+%% 6. Fig. 13: voltage FRFs at 1, 4 and 10 kOhm
 f = new_fig(S.W, 2.88); tags3 = {'1k', '4k', '10k'}; tl = {'1', '4', '10'};
 for j = 1:3
     k3 = find(strcmp(tag, tags3{j})); t = T(k3);
@@ -179,7 +179,7 @@ for j = 1:3
 end
 save_pdf(f, fullfile(outDir, 'voltage_frf.pdf'));
 
-%% 7. Fig. 11: band structure of the tuned unit cell with the measured natural frequencies
+%% 7. Fig. 9: band structure of the tuned unit cell with the measured natural frequencies
 f = new_fig(3.9, 2.9);
 a = new_axes(f, 0.55, 0.5, 3.0, 2.25); xlim(a, [0 1.08]); ylim(a, [0 50]);
 patch(a, [0 1 1 0], [gap(1) gap(1) gap(2) gap(2)], [0.80 0.87 1.00], 'EdgeColor', 'none');
@@ -192,7 +192,7 @@ set(a, 'XTick', 0:0.25:1);
 xlabel(a, 'wavenumber $q/\pi$', 'Interpreter', 'latex'); ylabel(a, 'frequency $f$ (Hz)', 'Interpreter', 'latex');
 save_pdf(f, fullfile(outDir, 'band_structure.pdf'));
 
-%% 8. Fig. 12: global mode shapes (hammer tests and tuned model without the transducer)
+%% 8. Fig. 10: global mode shapes (hammer tests and tuned model without the transducer)
 f = new_fig(S.W, 3.75); ii = 1:10;
 for r = 1:10
     col = mod(r - 1, 5); row = 1 - floor((r - 1) / 5);
@@ -214,7 +214,7 @@ for r = 1:10
 end
 save_pdf(f, fullfile(outDir, 'mode_shapes.pdf'));
 
-%% 8b. Fig. 13: MAC between the mode shapes of the hammer tests and of the tuned model
+%% 8b. Fig. 11: MAC between the mode shapes of the hammer tests and of the tuned model
 f = new_fig(3.4, 3.1);
 a = new_axes(f, 0.6, 0.5, 2.3, 2.3); xlim(a, [0.5 10.5]); ylim(a, [0.5 10.5]);
 cmap = [linspace(1, 0, 64)', linspace(1, 0, 64)', ones(64, 1)];     % white to blue
