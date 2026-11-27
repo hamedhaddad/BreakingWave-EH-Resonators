@@ -8,7 +8,9 @@
 % geometry limits of design_limits.m (after PEH_LHS_geometry_sampling.m).
 % Stage 1, number of resonators: for each n in n_list (1 to 100), the largest
 % power P*(n) with delta_1 not above that of the test geometry and all limits
-% (genetic algorithm, best_for_n.m, seeded with the optima of the other n),
+% (genetic algorithm, best_for_n.m, seeded with the optima of the other n and
+% with the same designs without the steel block; a second sweep over n, seeded
+% with all optima of the first sweep, keeps the better optimum),
 % and the total mass M(n) of its beams, tip blocks and MFCs.  With
 % p(n) = (P*(n) - P*(1)) / (P*(n_max) - P*(1)) and m(n) = (M(n) - M(1)) /
 % (M(n_max) - M(1)), the selected length n_opt is closest to the ideal point
@@ -69,7 +71,33 @@ for j = 1:numel(n_list)
     T_n(j, :) = [n, toc(tn), cputime - cn, DESIGN_EVALS - en];
     fprintf('n = %3d: P* = %7.2f nW with RMS x1 = %.3f mm (%.1f s, CPU %.1f s, %d evaluations)\n', n, row(8), row(9), T_n(j, 2:4));
 end
+% second sweep: every n again, seeded with the optima of all chain lengths from
+% the first sweep (own optimum first); the better of the two optima is kept
+Y1 = BN(:, 2:7);
+for j = 1:numel(n_list)
+    n = n_list(j); tn = tic; cn = cputime; en = DESIGN_EVALS;
+    row = best_n(n, Y1([j, setdiff(1:size(Y1, 1), j)], :));
+    T_n(j, 2:4) = T_n(j, 2:4) + [toc(tn), cputime - cn, DESIGN_EVALS - en];
+    p1 = BN(j, 8); if row(8) > p1, BN(j, :) = row; end
+    fprintf('n = %3d (second sweep): P* = %7.2f nW (first sweep %7.2f nW) with RMS x1 = %.3f mm\n', n, BN(j, 8), p1, BN(j, 9));
+end
 tgain = toc(t1); cgain = cputime - c1; egain = DESIGN_EVALS - e1;
+end
+% final sweep (full problem only): every n again, seeded with its own optimum, the
+% optimum of the same n without the steel block (stage1_without_steel_block.csv,
+% from a run with mono = true) and the optima of the other n of both runs
+if ~mono && exist('stage1_without_steel_block.csv', 'file')
+    t3 = tic; c3 = cputime; e3 = DESIGN_EVALS;
+    YM = readmatrix('stage1_without_steel_block.csv'); YM = YM(:, 1:8);
+    for j = 1:numel(n_list)
+        n = n_list(j); im = find(YM(:, 1) == n, 1); tn = tic; cn = cputime; en = DESIGN_EVALS;
+        oth = setdiff(1:size(BN, 1), j); othm = setdiff(1:size(YM, 1), im);
+        row = best_n(n, [BN(j, 2:7); YM(im, 2:7); BN(oth, 2:7); YM(othm, 2:7)]);
+        T_n(j, 2:4) = T_n(j, 2:4) + [toc(tn), cputime - cn, DESIGN_EVALS - en];
+        p1 = BN(j, 8); if row(8) > p1, BN(j, :) = row; end
+        fprintf('n = %3d (final sweep): P* = %7.2f nW (before %7.2f nW, without steel block %7.2f nW)\n', n, BN(j, 8), p1, YM(im, 8));
+    end
+    tgain = tgain + toc(t3); cgain = cgain + cputime - c3; egain = egain + DESIGN_EVALS - e3;
 end
 P1 = BN(1, 8); P_INF = BN(end, 8); MS = BN(:, 12);
 pn = (BN(:, 8) - P1) / (P_INF - P1); mn = (MS - MS(1)) / (MS(end) - MS(1));

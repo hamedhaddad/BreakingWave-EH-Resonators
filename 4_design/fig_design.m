@@ -3,8 +3,9 @@ function fig_design(resFile, outDir)
 %run_wave_design.m (design_results.mat):
 %   Fig. 17  (number_of_resonators.pdf) stage 1: attainable power P*(n) and total
 %            mass against n, and the normalised power-mass front with the selected n_opt
-%   Fig. 18  (design_pareto.pdf) stage 2: Pareto front at n_opt, power against
-%            displacement, use of the limits along the front, design variables of the front
+%   Fig. 18  (design_pareto.pdf) stage 2: Pareto front at n_opt, power against displacement
+%   Fig. 19  (pareto_limits.pdf) use of the limits along the front
+%   Fig. 20  (pareto_variables.pdf) design variables of the front
 here = fileparts(mfilename('fullpath')); addpath(fullfile(here, '..', 'common'));
 if nargin < 1, resFile = 'design_results.mat'; end
 if nargin < 2, outDir = 'figures'; end
@@ -48,28 +49,32 @@ fig_panel(b, 'b', -0.2);
 fig_save(f, 'number_of_resonators', outDir);
 
 % ---------------- Fig. 18: Pareto front at n_opt
-f = fig_new(S.DOUBLE, 3.12);
-a = fig_axes(f, 0.6, 0.55, 1.25, 2.2); set(a, 'XScale', 'log', 'YScale', 'log');
+f = fig_new(4.6, 3.3);
+a = fig_axes(f, 0.65, 0.5, 3.15, 2.65); set(a, 'XScale', 'log', 'YScale', 'log');
 fig_cscatter(a, U, P, R.front_Ep(:) / R.lim_eps, GMAP, 3);
 plot(a, R.ref_u1, R.ref_P, 'o', 'Color', S.C1, 'MarkerFaceColor', S.C1, 'MarkerSize', 4);
-text(a, R.ref_u1, R.ref_P * 0.6, {'test', 'structure'}, 'FontSize', 6.5, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Interpreter', 'latex');
+text(a, R.ref_u1, R.ref_P * 0.6, {'test', 'structure'}, 'FontSize', 7.5, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Interpreter', 'latex');
 off = [0.55 1.1; 1.15 1.0; 1.15 0.82];
 for j = 1:3
-    text(a, U(sel(j)) * off(j, 1), P(sel(j)) * off(j, 2), sprintf('D%d', j), 'FontSize', 6.5, 'Interpreter', 'latex');
+    text(a, U(sel(j)) * off(j, 1), P(sel(j)) * off(j, 2), sprintf('D%d', j), 'FontSize', 7.5, 'Interpreter', 'latex');
 end
 xl = [min(U) * 0.7, max([U; R.ref_u1]) * 3]; xlim(a, xl);
 xlabel(a, 'RMS displacement $\delta_{x_1}$ (mm)', 'FontSize', S.FS, 'Interpreter', 'latex'); ylabel(a, 'mean power $\bar P$ (nW)', 'FontSize', S.FS, 'Interpreter', 'latex');
 fig_colorbar(f, a, GMAP, [0 1], '$\varepsilon_p / \varepsilon_p^{\mathrm{lim}}$');
-fig_panel(a, 'a', -0.35);
-b = fig_axes(f, 2.95, 0.55, 1.35, 2.2); set(b, 'XScale', 'log'); ylim(b, [0 1.15]); xlim(b, [min(U) * 0.8, max(U) * 1.25]);
+fig_save(f, 'design_pareto', outDir);
+% ---------------- Fig. 19: use of the limits along the front
+f = fig_new(4.6, 3.1);
+b = fig_axes(f, 0.6, 0.5, 3.8, 2.45); set(b, 'XScale', 'log'); ylim(b, [0 1.15]); xlim(b, [min(U) * 0.8, max(U) * 1.25]);
 [~, o] = sort(U);
 hb = [plot(b, U(o), R.front_Ep(o) / R.lim_eps, '-', 'Color', S.C1, 'LineWidth', 1.0), ...
       plot(b, U(o), R.front_S(o) / R.lim_sig, '--', 'Color', S.C2, 'LineWidth', 1.0), ...
       plot(b, U(o), R.front_dmax(o) / R.lim_dmax, ':', 'Color', S.C3, 'LineWidth', 1.2)];
-xl = get(b, 'XLim'); plot(b, xl, [1 1], '--', 'Color', S.C8, 'LineWidth', 0.9); xlim(b, xl);
-fig_legend(b, hb, {'MFC strain $\varepsilon_p$', 'root stress $\sigma_{\mathrm{tot}}$', 'peak deflection'}, 'northwest', 6.5);
-xlabel(b, '$\delta_{x_1}$ (mm)', 'FontSize', S.FS, 'Interpreter', 'latex'); ylabel(b, 'value / limit along the front', 'FontSize', S.FS, 'Interpreter', 'latex'); fig_panel(b, 'b', -0.3);
-c = fig_axes(f, 4.85, 0.55, 1.35, 2.2); xlim(c, [0.7 6.3]); ylim(c, [-0.05 1.3]);
+set(b, 'XTick', [0.02 0.03 0.05 0.1 0.2 0.3 0.5]); xl = get(b, 'XLim'); plot(b, xl, [1 1], '--', 'Color', S.C8, 'LineWidth', 0.9); xlim(b, xl);
+fig_legend(b, hb, {'MFC strain $\varepsilon_p$', 'root stress $\sigma_{\mathrm{tot}}$', 'peak deflection'}, 'northwest', 7.5);
+xlabel(b, '$\delta_{x_1}$ (mm)', 'FontSize', S.FS, 'Interpreter', 'latex'); ylabel(b, 'value / limit along the front', 'FontSize', S.FS, 'Interpreter', 'latex'); fig_save(f, 'pareto_limits', outDir);
+% ---------------- Fig. 20: design variables of the front
+f = fig_new(4.6, 3.1);
+c = fig_axes(f, 0.6, 0.5, 3.8, 2.45); xlim(c, [0.7 6.3]); ylim(c, [-0.05 1.3]);
 Xn = (R.front_X - R.lb(:)') ./ (R.ub(:)' - R.lb(:)'); Xn = Xn(:, 2:7);
 for i = 1:size(Xn, 1), plot(c, 1:6, Xn(i, :), 'Color', S.GREY, 'LineWidth', 0.4); end
 cs = {S.C1, S.C2, S.C3}; hc = zeros(1, 3);
@@ -77,10 +82,10 @@ lsd = {'-', '--', ':'};
 for j = 1:3, hc(j) = plot(c, 1:6, Xn(sel(j), :), lsd{j}, 'Color', cs{j}, 'LineWidth', 1.2); end
 set(c, 'XTick', 1:6, 'XTickLabel', {'$k$', '$a_{m1}$', '$a_{m2}$', '$a_{m3}$', '$b_{m3}$', '$L$'});
 for j = 1:3   % compact legend above the curves
-    x0 = 0.9 + (j - 1) * 1.8; plot(c, x0 + [0 0.55], [1.2 1.2], lsd{j}, 'Color', cs{j}, 'LineWidth', 1.2);
-    text(c, x0 + 0.65, 1.2, sprintf('D%d', j), 'FontSize', 6.5, 'VerticalAlignment', 'middle', 'Interpreter', 'latex');
+    x0 = 1.3 + (j - 1) * 1.6; plot(c, x0 + [0 0.55], [1.2 1.2], lsd{j}, 'Color', cs{j}, 'LineWidth', 1.2);
+    text(c, x0 + 0.65, 1.2, sprintf('D%d', j), 'FontSize', 7.5, 'VerticalAlignment', 'middle', 'Interpreter', 'latex');
 end
-ylabel(c, 'normalised value', 'FontSize', S.FS, 'Interpreter', 'latex'); fig_panel(c, 'c', -0.3);
-fig_save(f, 'design_pareto', outDir);
+ylabel(c, 'normalised value', 'FontSize', S.FS, 'Interpreter', 'latex'); 
+fig_save(f, 'pareto_variables', outDir);
 for i = 1:3, set(groot, props{i}, 'remove'); end
 end
