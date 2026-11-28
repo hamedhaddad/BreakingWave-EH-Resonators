@@ -8,7 +8,7 @@ All computations and plotted figures of the paper are produced by the MATLAB fil
 
 2_numerical_example
    numerical_example.m
-   Numerical example of Section 4 (Fig. 7). Chain of ten resonators with the dimensions of the test structure (alpha = 0.66, coupling springs 6.3 kN/m, an MFC pair on every beam, R_L = 1/(w_1 C_p)) under the breaking-wave impact train and under narrow-band forces with the same RMS force in the acoustic pass band (13-18 Hz) and in the band gap (23.5-26 Hz); resonator 1 alone under the impact train. The four panels of Fig. 7 are saved as separate PDF files, example_bands.pdf (a), example_forces.pdf (b), example_power.pdf (c) and example_displacement.pdf (d), and the results are printed in the Command Window.
+   Numerical example of Section 4 (Fig. 7). Chain of ten resonators with the dimensions of the test structure (alpha = 0.66, coupling springs 6.3 kN/m, an MFC pair on every beam, R_L = 1/(w_1 C_p)) under the breaking-wave impact train and under narrow-band forces with the same RMS force in the acoustic pass band (13-18 Hz) and in the band gap (23.5-26 Hz). The four panels of Fig. 7 are saved as separate PDF files, example_bands.pdf (a), example_forces.pdf (b), example_power.pdf (c) and example_displacement.pdf (d), and the results are printed in the Command Window.
 
 3_experiments_and_model
    experimental_section.m

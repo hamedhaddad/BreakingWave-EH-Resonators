@@ -11,7 +11,6 @@ function numerical_example()
 %   (i)   the PROVERBS breaking-wave impact train (broadband, Section 3)
 %   (ii)  a narrow-band force with a flat spectrum in the acoustic pass band
 %   (iii) the same narrow-band force in the band gap
-% Resonator 1 alone (n = 1) is also computed under the impact train.
 % Mean power and RMS displacements from the spectral formulas (up to 500 Hz).
 %
 % Output (current folder): example_bands.pdf, example_forces.pdf,
@@ -66,12 +65,6 @@ for c = 1:3
 end
 fprintf('pass band / band gap: total power ratio %.0f; bimorph 1 / bimorph 10 in the band gap %.0f\n', ...
         sum(Pb(2, :)) / sum(Pb(3, :)), Pb(3, 1) / Pb(3, n));
-% resonator 1 alone under the impact train
-c1 = chain_build(m, K, k, theta, Cp, zeta); R1 = 1 / (c1.wr(1) * Cp);
-[X1, V1] = c1.frf(f, R1);
-P1 = trapz(f, abs(V1).^2 .* G{1}) / R1 * 1e9; U1 = sqrt(trapz(f, abs(X1).^2 .* G{1})) * 1e3;
-fprintf('resonator 1 alone: f = %.2f Hz, P = %.1f nW, RMS x_1 = %.3f mm; chain/single: P %.1f, x_1 %.2f, P/x_1^2 %.1f\n', ...
-        c1.fn, P1, U1, sum(Pb(1, :)) / P1, U(1, 1) / U1, (sum(Pb(1, :)) / U(1, 1)^2) / (P1 / U1^2));
 
 %% 4. Figures (one file per panel)
 col = {[0 0 0], [0 0.55 0], [0.85 0 0]}; ls = {'-', '-', '--'}; mk = {'o', 's', '^'};
