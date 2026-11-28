@@ -1,6 +1,6 @@
 function r = chain_resonator(L, b, h, blocks, alpha, ds, patch, eta)
 %CHAIN_RESONATOR  Simplified equivalent resonator of one plate + tip blocks:
-%a cantilever in its first bending mode, as in PEH_resonant_excitation_geom.m.
+%a cantilever in its first bending mode.
 %   K_eq  = alpha / int_0^L (L - z)^2 / EI(z) dz   (= alpha 3 EI / L^3, uniform plate)
 %   m_eq  = sum of the tip blocks + 33/140 m_plate
 %   theta = eta 2 e31 b_p h_pc psi'(L_p),   psi(z) = (3 L z^2 - z^3) / (2 L^3)

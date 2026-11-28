@@ -1,6 +1,6 @@
 function [g, c] = design_limits(ch, x, h)
 %DESIGN_LIMITS  Stress, strain, deflection and geometry limits of a design
-%(after PEH_LHS_geometry_sampling.m), as normalised constraints g <= 0.
+%as normalised constraints g <= 0.
 %   ch: chain_design model; x: design vector; h: harvest result (h.un: RMS
 %   displacement of every resonator).  c returns the measures:
 %   stage 1 (geometry): L/t >= 20, w/L <= 0.25, static gravity sag

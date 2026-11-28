@@ -4,7 +4,7 @@ All computations and plotted figures of the paper are produced by the MATLAB fil
 
 1_wave_excitation
    proverbs_breaking_wave_loads.m
-   Breaking-wave impact loads of Section 3. The probabilistic impact model of PROVERBS is used with the church-roof load shape, scaled to laboratory size by Froude scaling. A train of random impacts is generated, and the force spectrum used in the paper is computed. The figures of Section 3 are saved in the folder: church_roof_comparison.pdf (Fig. 3), froude_scaled_load.pdf (Fig. 4), proverbs_impact_windows.pdf (Fig. 5) and proverbs_force_spectrum.pdf (Fig. 6). The file gwk_measured_loads.pdf is not used in the paper.
+   Breaking-wave impact loads of Section 3. The probabilistic impact model of PROVERBS is used with the church-roof load shape, scaled to laboratory size by Froude scaling. A train of random impacts is generated, and the force spectrum used in the paper is computed. The figures of Section 3 are saved in the folder: church_roof_comparison.pdf (Fig. 3), froude_scaled_load.pdf (Fig. 4), proverbs_impact_windows.pdf (Fig. 5) and proverbs_force_spectrum.pdf (Fig. 6).
 
 2_numerical_example
    numerical_example.m
@@ -26,9 +26,7 @@ All computations and plotted figures of the paper are produced by the MATLAB fil
 
    data
       H<R>.mat, C<R>.mat, X<R>.mat   Shaker tests with the MFC pair on beam 1 for the eight load resistances R = 10, 500, 1k, 2k, 3k, 4k, 5k and 10k Ohm: FRFs (accelerance at masses 1, 4 and 6 and voltage), coherences and time records (t, F, three accelerations and V).
-      H1xysv001.mat                  Original export of the 10 kOhm FRFs (identical to H10k.mat).
       hammer                         Roving-hammer impact tests of the structure without the transducer: 20 runs (0-100 Hz, 0.03125 Hz resolution), one folder for each run with the analyser export of the FRFs of four accelerometers (H1xy_sv*.txt) and their coherences (Cxy_sv*.txt). The folder name gives the masses of the four accelerometers (channels 1-4 in increasing order of the mass) and, in square brackets, the mass struck by the hammer.
-      FRF_Load_resistance.m          Original file used to read the measured data.
 
 4_design
    run_wave_design.m, then fig_design.m
@@ -37,7 +35,6 @@ All computations and plotted figures of the paper are produced by the MATLAB fil
    Order of the runs for the results of the paper: (1) mono = true in a copy of the folder, giving stage1_without_steel_block.csv; (2) run_wave_design (two passes over n); (3) reuse_stage1 = true; run_wave_design (final pass seeded with the optima without the steel block, then Stage 2); (4) reuse_stage1 = true; final_sweep = false; run_wave_design (Stage 2 only, with the archive of the feasible initial designs); (5) fig_design, export_design_numbers and design_checks.
    Every design must have its highest global mode below f_max = 100 Hz, the upper limit of the spectral integrals (design_objectives.m).
    When the Global Optimization Toolbox is available, ga (followed by fminsearch) and gamultiobj are used; otherwise, the genetic algorithms in ga_opt.m and nsga2.m are used. As genetic algorithms are random, a new run gives a very similar, but not identical, Pareto front.
-   PEH_resonant_excitation_geom.m and PEH_LHS_geometry_sampling.m are the original geometry and limit files on which the design model is based.
 
 5_peak_factor
    run_peak_study.m (results in peak_study.csv; computing time of the spectral and time-domain evaluations in computing_time.txt)

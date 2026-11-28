@@ -5,7 +5,7 @@
 % (design_bounds.m; tip-mass proportions of chain_cell_geometry.m); every beam
 % carries an MFC pair with its own load.  Constraints: validity of the
 % simplified model, f_n/f_loc <= 0.5, and the stress, strain, deflection and
-% geometry limits of design_limits.m (after PEH_LHS_geometry_sampling.m).
+% geometry limits of design_limits.m.
 % Stage 1, number of resonators: for each n in n_list (1 to 100), the largest
 % power P*(n) with delta_1 not above that of the test geometry and all limits
 % (genetic algorithm, best_for_n.m, seeded with the optima of the other n and

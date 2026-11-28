@@ -5,7 +5,7 @@ function h = harvest(sys, R, w, fmin, fmax)
 %breaking-wave force on DOF 1:
 %   P = sum_p int |H_VpF|^2 G_FF df / R,   u1 = sqrt(int |H_x1F|^2 G_FF df).
 %   sys: struct with fields fn (Hz), zeta and frf = @(f, R) -> [X, V]
-%   (chain_build / chain_design / chain_prototype, or fe_system).
+%   (chain_build or chain_design).
 if nargin < 3 || isempty(w), w = wave_params(); end
 if nargin < 4, fmin = 0.2; end
 if nargin < 5, fmax = 100; end

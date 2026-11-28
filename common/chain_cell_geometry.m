@@ -1,6 +1,6 @@
 function g = chain_cell_geometry(x)
 %CHAIN_CELL_GEOMETRY  Tip bodies of a design x = [n, k, a_m1, a_m2, a_m3, b_m3, L]
-%with the proportions of the test structure (PEH_resonant_excitation_geom.m):
+%with the proportions of the test structure:
 %   mass 1, aluminium block on every plate: height a_m1 (along the plate),
 %     width b_m1 = (5/3) a_m1, length c_m1 = (75/30) a_m1 along the chain;
 %   mass 2, steel block below it on every second plate: height a_m2,

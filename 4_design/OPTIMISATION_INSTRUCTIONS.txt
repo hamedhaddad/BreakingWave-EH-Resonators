@@ -91,10 +91,6 @@ design variables.
    fe_local_mode.m,
    fe_build.m               lowest local mode of a beam with fixed spring
                             attachment points (validity limit f_n/f_loc <= 0.5)
-   PEH_resonant_excitation_geom.m,
-   PEH_LHS_geometry_sampling.m
-                            original geometry and limit files on which the
-                            design model is based (not needed to run)
 
    Functions used from the folder "common" (added to the path automatically):
    chain_design.m           analytical model of a design (masses, stiffnesses,

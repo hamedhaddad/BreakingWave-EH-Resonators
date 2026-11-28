@@ -1,7 +1,6 @@
 function proverbs_breaking_wave_loads()
 %% Breaking Wave Force & Moment Histories (Oumeraci & Kortenhaus, 1994)
 % Generates vector PDFs for LaTeX:
-%   gwk_measured_loads.pdf
 %   church_roof_comparison.pdf
 %   froude_scaled_load.pdf
 %   proverbs_impact_windows.pdf   (four 30 s windows of the impact train)
@@ -57,35 +56,6 @@ t_intersect = t_E * (1 - F_0 / F_dyn_max);
 tv_church   = [-t_A, 0, t_intersect, 0.97, 1.36]; % [-0.04, 0, 0.0525, 0.97, 1.36] s
 Fv_church   = [0, F_dyn_max, F_0, F_0, 0];        % [0, 120, 30, 30, 0] kN
 F_church    = interp1(tv_church, Fv_church, t_smooth, 'linear', 0);
-
-%% 3. Figure: Measured Force & Moment Histories (Reproducing Fig. 5)
-fig1 = figure('Name', 'Measured breaking wave loads', ...
-              'Color', 'w', 'Units', 'inches', 'Position', [0.5, 0.5, 6.3, 6.2]);
-
-subplot(3,1,1);
-plot(t_smooth, Fh_smooth, 'k-', 'LineWidth', 1.2); hold on;
-plot(t_exp, Fh_exp, 'ko', 'MarkerSize', 3.5, 'MarkerFaceColor', 'k');
-plot([-0.2 1.5], [0 0], 'k--', 'LineWidth', 0.6);
-ylabel('$F_h$ (kN)', 'Interpreter', 'latex');
-xlim([-0.2 1.5]); ylim([-20 140]); box on;
-legend('Fitted curve (PCHIP)', 'Digitized data', 'Location', 'northeast', 'FontSize', 7, 'Interpreter', 'latex');
-
-subplot(3,1,2);
-plot(t_smooth, Fv_smooth, 'b-', 'LineWidth', 1.2); hold on;
-plot(t_exp, Fv_exp, 'bo', 'MarkerSize', 3.5, 'MarkerFaceColor', 'b');
-plot([-0.2 1.5], [0 0], 'k--', 'LineWidth', 0.6);
-ylabel('$F_v$ (kN)', 'Interpreter', 'latex');
-xlim([-0.2 1.5]); ylim([-10 60]); box on;
-
-subplot(3,1,3);
-plot(t_smooth, M_smooth, 'r-', 'LineWidth', 1.2); hold on;
-plot(t_exp, M_exp, 'ro', 'MarkerSize', 3.5, 'MarkerFaceColor', 'r');
-plot([-0.2 1.5], [0 0], 'k--', 'LineWidth', 0.6);
-xlabel('time $t$ (s)', 'Interpreter', 'latex');
-ylabel('$M$ (kNm)', 'Interpreter', 'latex');
-xlim([-0.2 1.5]); ylim([-50 200]); box on;
-
-save_vector_pdf(fig1, 'gwk_measured_loads.pdf', [6.3, 6.2]);
 
 %% 4. Figure: Measured Horizontal Force vs. Church-Roof Model (Fig. 15)
 fig2 = figure('Name', 'Measured force and church-roof model', ...
