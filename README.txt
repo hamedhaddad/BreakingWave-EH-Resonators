@@ -6,9 +6,9 @@ All computations and plotted figures of the paper are produced by the MATLAB fil
    proverbs_breaking_wave_loads.m
    Breaking-wave impact loads of Section 3. The probabilistic impact model of PROVERBS is used with the church-roof load shape, scaled to laboratory size by Froude scaling. A train of random impacts is generated, and the force spectrum used in the paper is computed. The figures of Section 3 are saved in the folder: church_roof_comparison.pdf (Fig. 3), froude_scaled_load.pdf (Fig. 4), proverbs_impact_windows.pdf (Fig. 5) and proverbs_force_spectrum.pdf (Fig. 6). The file gwk_measured_loads.pdf is not used in the paper.
 
-2_three_dof_example
-   three_resonator_example.m
-   Three-resonator example of Section 4 (Fig. 7). Designs A and B, resonator 1 alone and the chain with equal masses are compared under the same impacts. The load resistance of each bimorph is optimised numerically. The six panels of Fig. 7 are saved as separate PDF files, force_spectrum.pdf (a), dispersion_curves.pdf (b), receptance_impact_face.pdf (c), power_spectral_density.pdf (d), power_and_displacement.pdf (e) and mode_shapes_design_B.pdf (f), and the results are printed in the Command Window.
+2_numerical_example
+   numerical_example.m
+   Numerical example of Section 4 (Fig. 7). Chain of ten resonators with the dimensions of the test structure (alpha = 0.66, coupling springs 6.3 kN/m, an MFC pair on every beam, R_L = 1/(w_1 C_p)) under the breaking-wave impact train and under narrow-band forces with the same RMS force in the acoustic pass band (13-18 Hz) and in the band gap (23.5-26 Hz); resonator 1 alone under the impact train. The four panels of Fig. 7 are saved as separate PDF files, example_bands.pdf (a), example_forces.pdf (b), example_power.pdf (c) and example_displacement.pdf (d), and the results are printed in the Command Window.
 
 3_experiments_and_model
    experimental_section.m
@@ -58,12 +58,10 @@ Figure files
    4     froude_scaled_load.pdf                1_wave_excitation/proverbs_breaking_wave_loads.m
    5     proverbs_impact_windows.pdf           1_wave_excitation/proverbs_breaking_wave_loads.m
    6     proverbs_force_spectrum.pdf           1_wave_excitation/proverbs_breaking_wave_loads.m
-   7a    force_spectrum.pdf                    2_three_dof_example/three_resonator_example.m
-   7b    dispersion_curves.pdf                 2_three_dof_example/three_resonator_example.m
-   7c    receptance_impact_face.pdf            2_three_dof_example/three_resonator_example.m
-   7d    power_spectral_density.pdf            2_three_dof_example/three_resonator_example.m
-   7e    power_and_displacement.pdf            2_three_dof_example/three_resonator_example.m
-   7f    mode_shapes_design_B.pdf              2_three_dof_example/three_resonator_example.m
+   7a    example_bands.pdf                     2_numerical_example/numerical_example.m
+   7b    example_forces.pdf                    2_numerical_example/numerical_example.m
+   7c    example_power.pdf                     2_numerical_example/numerical_example.m
+   7d    example_displacement.pdf              2_numerical_example/numerical_example.m
    9     band_structure.pdf                    3_experiments_and_model/experimental_section.m
    10    mode_shapes.pdf                       3_experiments_and_model/experimental_section.m
    11    mac.pdf                               3_experiments_and_model/experimental_section.m
