@@ -55,7 +55,7 @@ share = (trapz(f(inb(fa(1), fa(end))), G{1}(inb(fa(1), fa(end)))) + trapz(f(inb(
 fprintf('RMS force over 0-100 Hz of the impact train %.2f N; pass bands hold %.0f %% of its spectrum above 5 Hz\n', ...
         sqrt(trapz(f(f <= 100), G{1}(f <= 100))), 100 * share);
 [X, V] = ch.frf(f, R);
-lab = {'impact train', sprintf('narrow band %g--%g Hz (pass band)', NB(1, :)), sprintf('narrow band %g--%g Hz (band gap)', NB(2, :))};
+lab = {'Impact train', sprintf('Narrow band %g--%g Hz (pass band)', NB(1, :)), sprintf('Narrow band %g--%g Hz (band gap)', NB(2, :))};
 Pb = zeros(3, n); U = Pb;
 for c = 1:3
     Pb(c, :) = trapz(f, abs(V).^2 .* G{c}, 1) / R * 1e9;
@@ -76,29 +76,29 @@ patch(a, [0 1 1 0], NB(1, [1 1 2 2]), [0.80 1.00 0.80], 'EdgeColor', 'none');
 patch(a, [0 1 1 0], NB(2, [1 1 2 2]), [1.00 0.80 0.80], 'EdgeColor', 'none');
 plot(a, q / pi, fa, 'b-', 'LineWidth', 1.2); plot(a, q / pi, fo, 'b-', 'LineWidth', 1.2);
 plot(a, 1.05 * ones(n, 1), ch.fn, '<', 'Color', 'k', 'MarkerFaceColor', 'k', 'MarkerSize', 3.5);
-text(a, 0.04, 33, 'band gap', 'FontSize', 7.5);
+text(a, 0.04, 28.3, 'Band gap', 'FontSize', 7.5);   % inside the grey band gap, above the red narrow band
 xlim(a, [0 1.1]); ylim(a, [0 45]); set(a, 'XTick', 0:0.25:1, 'Layer', 'top');
-xlabel(a, 'wavenumber $q/\pi$'); ylabel(a, 'frequency $f$ (Hz)');
+xlabel(a, 'Wavenumber $q/\pi$'); ylabel(a, 'Frequency $f$ (Hz)');
 exportgraphics(f1, fullfile(here, 'example_bands.pdf'), 'ContentType', 'vector'); close(f1);
 % (b) force spectral densities
 f2 = fig_new(dims(1), dims(2)); a = fig_axes(f2, 0.55, 0.42, 2.5, 2.05);
-patch(a, [fa(end) fo(end) fo(end) fa(end)], [1e-4 1e-4 1 1], GAP, 'EdgeColor', 'none');
+patch(a, [fa(end) fo(end) fo(end) fa(end)], [1e-4 1e-4 30 30], GAP, 'EdgeColor', 'none');
 h = gobjects(1, 3);
 for c = 1:3, h(c) = plot(a, f, max(G{c}, 1e-9), ls{c}, 'Color', col{c}, 'LineWidth', 1.0); end
-set(a, 'YScale', 'log', 'Layer', 'top'); xlim(a, [0 45]); ylim(a, [1e-4 1]);
-xlabel(a, 'frequency $f$ (Hz)'); ylabel(a, '$G_{FF}$ (N$^2$/Hz)');
-legend(a, h, lab, 'Location', 'southwest', 'FontSize', 6.5);
+set(a, 'YScale', 'log', 'Layer', 'top'); xlim(a, [0 45]); ylim(a, [1e-4 30]);
+xlabel(a, 'Frequency $f$ (Hz)'); ylabel(a, 'Force spectral density $G_{FF}$ (N$^2$/Hz)');
+lg = legend(a, h, lab, 'Location', 'northeast', 'FontSize', 6.5); fit_legend(lg, 1.12);
 exportgraphics(f2, fullfile(here, 'example_forces.pdf'), 'ContentType', 'vector'); close(f2);
 % (c) power of each bimorph and (d) RMS displacement of each resonator
 nm = {'example_power.pdf', 'example_displacement.pdf'};
-yl = {'power of bimorph $i$ (nW)', 'RMS displacement $\delta_{x_i}$ (mm)'}; Y = {Pb, U};
+yl = {'Power of bimorph $i$ (nW)', 'RMS displacement $\delta_{x_i}$ (mm)'}; Y = {Pb, U};
 for p = 1:2
     fp = fig_new(dims(1), dims(2)); a = fig_axes(fp, 0.55, 0.42, 2.5, 2.05);
     for c = 1:3
         plot(a, 1:n, Y{p}(c, :), [ls{c} mk{c}], 'Color', col{c}, 'MarkerFaceColor', col{c}, 'MarkerSize', 3, 'LineWidth', 0.9);
     end
     set(a, 'YScale', 'log', 'XTick', 1:n); xlim(a, [0.5 n + 0.5]);
-    xlabel(a, 'resonator $i$'); ylabel(a, yl{p});
+    xlabel(a, 'Resonator $i$'); ylabel(a, yl{p});
     exportgraphics(fp, fullfile(here, nm{p}), 'ContentType', 'vector'); close(fp);
 end
 for i = 1:3, set(groot, props{i}, 'remove'); end

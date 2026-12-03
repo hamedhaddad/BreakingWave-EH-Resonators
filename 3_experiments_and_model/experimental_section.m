@@ -38,7 +38,7 @@ function experimental_section()
 % the measured coupling theta. The tuned model without the transducer is
 % compared with the hammer-test frequencies.
 
-here = fileparts(mfilename('fullpath'));
+here = fileparts(mfilename('fullpath')); addpath(fullfile(here, '..', 'common'));
 dataDir = fullfile(here, 'data'); outDir = fullfile(here, 'output');
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 close all;
@@ -147,35 +147,46 @@ HI = mean(reshape([T.hi], 4, 3, []), 3); FHI = HI(:, 1)';          % measured lo
 fprintf('stop band below %.2f Hz, band gap %.1f-%.1f Hz, top of the optical band %.1f Hz\n', ...
         stopb, gap(1), gap(2), max(fb(2, :)));
 
-%% 5. Fig. 12: accelerance at masses 1, 4 and 6 (R_L = 10 kOhm)
+%% 5. Fig. 12: accelerance at masses 1, 4 and 6 (R_L = 10 kOhm); left: 1-100 Hz, right: global modes (5-40 Hz)
 t = T(i10); acc = -(2 * pi * fg).^2 .* M(i10).Xa(:, [1 4 6]) / 9.81;
-f = new_fig(S.W, 5.52); labm = {'mass 1 (driving point)', 'mass 4', 'mass 6'};
+f = new_fig(S.W, 5.7); labm = {'Mass 1 (driving point)', 'Mass 4', 'Mass 6'};
+XR = {[1 100], [5 40]}; XL = [0.6, 3.55]; WD = [2.65, 2.6];
 for j = 1:3
-    ax = new_axes(f, 0.6, 0.45 + (3 - j) * 1.7, 5.5, 1.5); set(ax, 'YScale', 'log'); xlim(ax, [1 100]); ylim(ax, [1e-4 30]);
-    shade(ax, gap, [0.85 0.90 1.00]);
-    h = [plot(ax, t.f, abs(t.A(:, j)), 'Color', S.EXP, 'LineWidth', 0.6), plot(ax, fg, abs(acc(:, j)), 'Color', S.MOD, 'LineWidth', 0.9, 'LineStyle', '--')];
-    text(ax, 0.99, 0.92, labm{j}, 'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top', 'FontSize', 8, 'Interpreter', 'latex');
-    ylabel(ax, '$|A/F|$ (g/N)', 'Interpreter', 'latex'); set(ax, 'YTick', 10.^(-4:1));
-    if j == 1, legend(ax, h, {'experiment', 'analytical model'}, 'Location', 'south', 'Orientation', 'horizontal', 'FontSize', 7.5, 'Interpreter', 'latex'); end
-    if j < 3, set(ax, 'XTickLabel', {}); else, xlabel(ax, 'frequency $f$ (Hz)', 'Interpreter', 'latex'); end
-    panel(ax, char('a' + j - 1), -0.09);
+    for c = 1:2
+        ax = new_axes(f, XL(c), 0.5 + (3 - j) * 1.75, WD(c), 1.5); set(ax, 'YScale', 'log'); xlim(ax, XR{c}); ylim(ax, [1e-4 1e2]);
+        shade(ax, gap, [0.85 0.90 1.00]);
+        h = [plot(ax, t.f, abs(t.A(:, j)), 'Color', S.EXP, 'LineWidth', 0.6), plot(ax, fg, abs(acc(:, j)), 'Color', S.MOD, 'LineWidth', 0.9, 'LineStyle', '--')];
+        text(ax, 0.98, 0.95, labm{j}, 'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top', 'FontSize', 7.5, 'Interpreter', 'latex', 'BackgroundColor', 'w', 'Margin', 1);
+        set(ax, 'YTick', 10.^(-4:2));
+        if c == 1, ylabel(ax, 'Accelerance $|A/F|$ (g/N)', 'Interpreter', 'latex'); else, set(ax, 'YTickLabel', {}); end
+        if j == 1 && c == 1
+            lg = legend(ax, h, {'Experiment', 'Analytical model'}, 'Location', 'south', 'FontSize', 7, 'Interpreter', 'latex'); fit_legend(lg, 1.12);
+        end
+        if j < 3, set(ax, 'XTickLabel', {}); else, xlabel(ax, 'Frequency $f$ (Hz)', 'Interpreter', 'latex'); end
+        panel(ax, char('a' + (c - 1) * 3 + j - 1), -0.1);
+    end
 end
 save_pdf(f, fullfile(outDir, 'accelerance.pdf'));
 
-%% 6. Fig. 13: voltage FRFs at 1, 4 and 10 kOhm
-f = new_fig(S.W, 2.88); tags3 = {'1k', '4k', '10k'}; tl = {'1', '4', '10'};
+%% 6. Fig. 13: voltage FRFs at 1, 4 and 10 kOhm; top: 5-100 Hz, bottom: global modes (5-40 Hz)
+f = new_fig(S.W, 4.75); tags3 = {'1k', '4k', '10k'}; tl = {'1', '4', '10'};
 for j = 1:3
     k3 = find(strcmp(tag, tags3{j})); t = T(k3);
-    ax = new_axes(f, 0.6 + (j - 1) * 1.95, 0.5, 1.7, 1.95); set(ax, 'YScale', 'log'); xlim(ax, [5 100]); ylim(ax, [1e-6 0.3]);
-    h = [plot(ax, t.f, abs(t.V), 'Color', S.EXP, 'LineWidth', 0.6), plot(ax, fg, abs(M(k3).Va), 'Color', S.MOD, 'LineWidth', 0.9, 'LineStyle', '--')];
-    title(ax, ['$R_L = ' tl{j} '$ k$\Omega$'], 'FontWeight', 'normal', 'Interpreter', 'latex'); xlabel(ax, 'frequency $f$ (Hz)', 'Interpreter', 'latex');
-    set(ax, 'YTick', 10.^(-6:-1));
-    if j == 1
-        ylabel(ax, '$|V/F|$ (V/N)', 'Interpreter', 'latex'); legend(ax, h, {'experiment', 'analytical'}, 'Location', 'northeast', 'FontSize', 7, 'Interpreter', 'latex');
-    else
-        set(ax, 'YTickLabel', {});
+    for r = 1:2
+        ax = new_axes(f, 0.6 + (j - 1) * 1.95, 0.5 + (2 - r) * 2.15, 1.7, 1.75); set(ax, 'YScale', 'log'); ylim(ax, [1e-6 1]);
+        if r == 1, xlim(ax, [5 100]); else, xlim(ax, [5 40]); end
+        h = [plot(ax, t.f, abs(t.V), 'Color', S.EXP, 'LineWidth', 0.6), plot(ax, fg, abs(M(k3).Va), 'Color', S.MOD, 'LineWidth', 0.9, 'LineStyle', '--')];
+        if r == 1, title(ax, ['$R_L = ' tl{j} '$\,k$\Omega$'], 'FontWeight', 'normal', 'Interpreter', 'latex'); end
+        if r == 2, xlabel(ax, 'Frequency $f$ (Hz)', 'Interpreter', 'latex'); end
+        set(ax, 'YTick', 10.^(-6:0));
+        if j == 1
+            ylabel(ax, 'Voltage $|V/F|$ (V/N)', 'Interpreter', 'latex');
+            if r == 1, lg = legend(ax, h, {'Experiment', 'Analytical model'}, 'Location', 'southeast', 'FontSize', 6.5, 'Interpreter', 'latex'); fit_legend(lg, 1.12); end
+        else
+            set(ax, 'YTickLabel', {});
+        end
+        panel(ax, char('a' + (r - 1) * 3 + j - 1), -0.14);
     end
-    panel(ax, char('a' + j - 1), -0.12);
 end
 save_pdf(f, fullfile(outDir, 'voltage_frf.pdf'));
 
@@ -186,10 +197,10 @@ patch(a, [0 1 1 0], [gap(1) gap(1) gap(2) gap(2)], [0.80 0.87 1.00], 'EdgeColor'
 patch(a, [0 1 1 0], [0 0 stopb stopb], [1.00 0.88 0.88], 'EdgeColor', 'none');
 ha = plot(a, q / pi, fb(1, :), 'Color', S.BAND, 'LineWidth', 1.1); plot(a, q / pi, fb(2, :), 'Color', S.BAND, 'LineWidth', 1.1);
 hm = plot(a, 1.04 * ones(1, 10), FN, '<', 'Color', S.EXP, 'MarkerFaceColor', S.EXP, 'MarkerSize', 4);
-text(a, 0.03, mean(gap), 'band gap', 'FontSize', 7.5, 'Interpreter', 'latex'); text(a, 0.03, stopb / 2, 'stop band', 'FontSize', 7.5, 'Interpreter', 'latex');
-legend(a, [ha hm], {'analytical unit cell', 'measured (with MFC)'}, 'Location', 'north', 'FontSize', 7, 'Interpreter', 'latex');
+text(a, 0.03, mean(gap), 'Band gap', 'FontSize', 7.5, 'Interpreter', 'latex'); text(a, 0.03, stopb / 2, 'Stop band', 'FontSize', 7.5, 'Interpreter', 'latex');
+lg = legend(a, [ha hm], {'Analytical unit cell', 'Measured (with MFC)'}, 'Location', 'north', 'FontSize', 7, 'Interpreter', 'latex'); fit_legend(lg, 1.12);
 set(a, 'XTick', 0:0.25:1);
-xlabel(a, 'wavenumber $q/\pi$', 'Interpreter', 'latex'); ylabel(a, 'frequency $f$ (Hz)', 'Interpreter', 'latex');
+xlabel(a, 'Wavenumber $q/\pi$', 'Interpreter', 'latex'); ylabel(a, 'Frequency $f$ (Hz)', 'Interpreter', 'latex');
 save_pdf(f, fullfile(outDir, 'band_structure.pdf'));
 
 %% 8. Fig. 10: global mode shapes (hammer tests and tuned model without the transducer)
@@ -203,13 +214,13 @@ for r = 1:10
     hm = plot(ax, ii, ph, '-', 'Color', S.BAND, 'LineWidth', 0.9);
     he = plot(ax, ii, pe, 'o', 'Color', S.EXP, 'MarkerFaceColor', 'none', 'MarkerSize', 3.5, 'LineWidth', 0.7);
     xlim(ax, [0.5 10.5]); ylim(ax, [-1.15 1.15]); set(ax, 'XTick', [1 5 10], 'YTick', -1:0.5:1);
-    title(ax, sprintf('mode %d', r), 'FontSize', 7.5, 'FontWeight', 'normal', 'Interpreter', 'latex');
-    if row == 0, xlabel(ax, 'resonator $i$', 'Interpreter', 'latex'); else, set(ax, 'XTickLabel', {}); end
-    if col == 0, ylabel(ax, '$x_i$ (norm.)', 'Interpreter', 'latex'); else, set(ax, 'YTickLabel', {}); end
+    title(ax, sprintf('Mode %d', r), 'FontSize', 7.5, 'FontWeight', 'normal', 'Interpreter', 'latex');
+    if row == 0, xlabel(ax, 'Resonator $i$', 'Interpreter', 'latex'); else, set(ax, 'XTickLabel', {}); end
+    if col == 0, ylabel(ax, 'Normalised $x_i$', 'Interpreter', 'latex'); else, set(ax, 'YTickLabel', {}); end
     if r == 1
-        lg = legend(ax, [he hm], {'hammer tests', 'analytical model'}, 'Orientation', 'horizontal', 'FontSize', 7.5, ...
+        lg = legend(ax, [he hm], {'Hammer tests', 'Analytical model'}, 'Orientation', 'horizontal', 'FontSize', 7.5, ...
                     'Interpreter', 'latex');
-        set(lg, 'Units', 'inches', 'Position', [2.1 3.52 2.2 0.18]);
+        set(lg, 'Units', 'inches', 'Position', [1.75 3.52 2.8 0.18]);
     end
 end
 save_pdf(f, fullfile(outDir, 'mode_shapes.pdf'));
@@ -230,18 +241,27 @@ for i = 1:10
     end
 end
 set(a, 'XTick', 1:10, 'YTick', 1:10, 'YDir', 'reverse');
-xlabel(a, 'mode of the analytical model', 'Interpreter', 'latex'); ylabel(a, 'mode of the hammer tests', 'Interpreter', 'latex');
+xlabel(a, 'Mode of the analytical model', 'Interpreter', 'latex'); ylabel(a, 'Mode of the hammer tests', 'Interpreter', 'latex');
 save_pdf(f, fullfile(outDir, 'mac.pdf'));
 
-%% 9. Fig. 14: power spectral density of the harvested power (R_L = 10 kOhm)
+%% 9. Fig. 14: power spectral density of the harvested power (R_L = 10 kOhm); (a) 1-100 Hz, (b) global modes (5-40 Hz)
 % (the mean power in the 5-40 Hz band for every load is printed in Section 4)
-f = new_fig(3.9, 2.9);
-a = new_axes(f, 0.6, 0.5, 3.1, 2.15); set(a, 'YScale', 'log'); xlim(a, [1 100]); ylim(a, [1e-6 10]);
-shade(a, [5 40], [0.88 0.93 1.00]);
-h = [plot(a, M(i10).fv, M(i10).Sexp * 1e9, 'Color', S.EXP, 'LineWidth', 0.8), plot(a, fg, M(i10).San * 1e9, 'Color', S.MOD, 'LineWidth', 0.9, 'LineStyle', '--')];
-legend(a, h, {'experiment', 'analytical'}, 'Location', 'southeast', 'FontSize', 7.5, 'Interpreter', 'latex'); set(a, 'YTick', 10.^(-6:1));
-title(a, '$R_L = 10$ k$\Omega$', 'FontWeight', 'normal', 'Interpreter', 'latex');
-xlabel(a, 'frequency $f$ (Hz)', 'Interpreter', 'latex'); ylabel(a, 'power spectral density (nW/Hz)', 'Interpreter', 'latex');
+f = new_fig(S.W, 2.9);
+ytop = 10^ceil(log10(max([M(i10).Sexp(M(i10).fv <= 100); M(i10).San]) * 1e9 * 2));   % no clipped peaks
+XR = {[1 100], [5 40]};
+for c = 1:2
+    a = new_axes(f, 0.6 + (c - 1) * 3.0, 0.5, 2.6, 2.1); set(a, 'YScale', 'log'); xlim(a, XR{c}); ylim(a, [1e-6 ytop]);
+    if c == 1, shade(a, [5 40], [0.88 0.93 1.00]); end
+    h = [plot(a, M(i10).fv, M(i10).Sexp * 1e9, 'Color', S.EXP, 'LineWidth', 0.8), plot(a, fg, M(i10).San * 1e9, 'Color', S.MOD, 'LineWidth', 0.9, 'LineStyle', '--')];
+    set(a, 'YTick', 10.^(-6:log10(ytop)));
+    if c == 1
+        lg = legend(a, h, {'Experiment', 'Analytical model'}, 'Location', 'southeast', 'FontSize', 7, 'Interpreter', 'latex'); fit_legend(lg, 1.12);
+        ylabel(a, 'Power spectral density (nW/Hz)', 'Interpreter', 'latex');
+    else
+        set(a, 'YTickLabel', {});
+    end
+    xlabel(a, 'Frequency $f$ (Hz)', 'Interpreter', 'latex'); panel(a, char('a' + c - 1), -0.1);
+end
 save_pdf(f, fullfile(outDir, 'random_power.pdf'));
 
 %% 10. Further numbers quoted in Sections 5 and 6 (printed and written to output/section_numbers.txt)

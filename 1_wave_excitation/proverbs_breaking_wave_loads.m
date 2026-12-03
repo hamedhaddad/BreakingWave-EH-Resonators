@@ -9,6 +9,7 @@ function proverbs_breaking_wave_loads()
 % Probabilistic impact train model based on PROVERBS (Kortenhaus et al., Vol. IIa, Chapter 5.1)
 
 clearvars; clc; close all;
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'common'));
 % LaTeX interpreter for all text (restored at the end)
 set(groot, 'defaultTextInterpreter', 'latex', 'defaultAxesTickLabelInterpreter', 'latex', ...
            'defaultLegendInterpreter', 'latex');
@@ -66,12 +67,13 @@ plot(t_smooth, F_church, 'r-.', 'LineWidth', 1.3);
 plot(tv_church, Fv_church, 'ro', 'MarkerSize', 3.5, 'MarkerFaceColor', 'r');
 plot([-0.2 1.5], [0 0], 'k:', 'LineWidth', 0.6);
 
-xlabel('time $t$ (s)', 'Interpreter', 'latex');
-ylabel('$F_h$ (kN)', 'Interpreter', 'latex');
-legend('Measured force (GWK Test 040590-05)', ...
-       'Church-roof model ($F_{\mathrm{dyn,max}} = 120$ kN, $F_0 = 30$ kN, $t_A = 0.04$ s)', ...
-       'Church-roof breakpoints', ...
-       'Location', 'northeast', 'FontSize', 7, 'Interpreter', 'latex');
+xlabel('Time $t$ (s)', 'Interpreter', 'latex');
+ylabel('Horizontal force $F_h$ (kN)', 'Interpreter', 'latex');
+legend({'Measured force (GWK test 040590-05)', ...
+        'Church-roof model ($F_{\mathrm{dyn,max}} = 120$ kN, $F_0 = 30$ kN, $t_A = 0.04$ s)', ...
+        'Church-roof breakpoints'}, ...
+       'Location', 'northeast', 'FontSize', 7.5, 'Interpreter', 'latex');
+fit_legend(findobj(fig2, 'Type', 'Legend'), 1.12);
 xlim([-0.2 1.5]); ylim([-20 140]); box on;
 
 save_vector_pdf(fig2, 'church_roof_comparison.pdf', [6.3, 3.0]);
@@ -90,8 +92,8 @@ fig3 = figure('Name', 'Froude-scaled church-roof load', ...
               'Color', 'w', 'Units', 'inches', 'Position', [7.0, 0.5, 6.3, 2.5]);
 plot(t_lab_plot * 1000, F_lab(t_lab_plot), 'r-', 'LineWidth', 1.4); hold on;
 plot(tv_lab * 1000, pv * 10.0, 'ko', 'MarkerSize', 4, 'MarkerFaceColor', 'k');
-xlabel('time $t$ (ms)', 'Interpreter', 'latex');
-ylabel('$F_{\mathrm{lab}}$ (N)', 'Interpreter', 'latex');
+xlabel('Time $t$ (ms)', 'Interpreter', 'latex');
+ylabel('Force $F_{\mathrm{lab}}$ (N)', 'Interpreter', 'latex');
 xlim([-10 200]); ylim([0 11.5]); box on;
 
 save_vector_pdf(fig3, 'froude_scaled_load.pdf', [6.3, 2.5]);
@@ -170,8 +172,8 @@ for k = 1:size(win, 1)
     selk = t >= win(k, 1) & t <= win(k, 2);
     plot(ax, t(selk), F(selk), 'b-', 'LineWidth', 0.6);
     xlim(ax, win(k, :)); ylim(ax, [0 ymax]); box(ax, 'on');
-    if k > 2, xlabel(ax, 'time $t$ (s)', 'Interpreter', 'latex'); end
-    if mod(k, 2) == 1, ylabel(ax, '$F$ (N)', 'Interpreter', 'latex'); end
+    if k > 2, xlabel(ax, 'Time $t$ (s)', 'Interpreter', 'latex'); end
+    if mod(k, 2) == 1, ylabel(ax, 'Force $F$ (N)', 'Interpreter', 'latex'); end
     text(-0.18, 1.04, ['(' labw{k} ')'], 'Units', 'normalized', 'Parent', ax, 'Interpreter', 'latex');
 end
 save_vector_pdf(fig5, 'proverbs_impact_windows.pdf', [6.3, 4.2]);
@@ -212,14 +214,15 @@ h2 = plot(b, fM(selm), GM(selm), 'k--', 'LineWidth', 1.0);
 h3 = plot(b, fM(selm), GC(selm), 'r-.', 'LineWidth', 1.0);
 set(b, 'XScale', 'log', 'YScale', 'log', 'XTick', [1 10 100], 'YTick', [1e-8 1e-6 1e-4 1e-2 1]);
 xlim(b, [0.2 500]); ylim(b, yl); box(b, 'on'); grid(b, 'on');
-text(b, 1.0, 20, 'quasi-static range', 'FontSize', 8, 'HorizontalAlignment', 'center', ...
-     'BackgroundColor', 'w', 'EdgeColor', 'k', 'Margin', 1, 'Interpreter', 'latex');
-text(b, 22, 20, 'impulsive range', 'FontSize', 8, 'HorizontalAlignment', 'center', ...
-     'BackgroundColor', 'w', 'EdgeColor', 'k', 'Margin', 1, 'Interpreter', 'latex');
-xlabel(b, 'frequency $f$ (Hz)', 'Interpreter', 'latex');
-ylabel(b, '$G_{FF}$ (N$^2$/Hz)', 'Interpreter', 'latex');
-legend(b, [h1 h2 h3], {'PROVERBS impact train (1 h)', 'PROVERBS shot-noise model', 'church-roof impacts (fixed shape)'}, ...
+text(b, 1.0, 20, 'Quasi-static range', 'FontSize', 8, 'HorizontalAlignment', 'center', ...
+     'BackgroundColor', 'w', 'EdgeColor', 'k', 'Margin', 3, 'Interpreter', 'latex');
+text(b, 22, 20, 'Impulsive range', 'FontSize', 8, 'HorizontalAlignment', 'center', ...
+     'BackgroundColor', 'w', 'EdgeColor', 'k', 'Margin', 3, 'Interpreter', 'latex');
+xlabel(b, 'Frequency $f$ (Hz)', 'Interpreter', 'latex');
+ylabel(b, 'Force spectral density $G_{FF}$ (N$^2$/Hz)', 'Interpreter', 'latex');
+legend(b, [h1 h2 h3], {'PROVERBS impact train (1 h)', 'PROVERBS shot-noise model', 'Church-roof impacts (fixed shape)'}, ...
        'Location', 'southwest', 'FontSize', 8, 'Interpreter', 'latex');
+fit_legend(findobj(fig4, 'Type', 'Legend'), 1.08);
 
 save_vector_pdf(fig4, 'proverbs_force_spectrum.pdf', [6.3, 3.0]);
 
@@ -258,8 +261,8 @@ end
 
 %% Local Helper Functions
 function save_vector_pdf(fig, filename, dims_in)
-    set(fig, 'PaperUnits', 'inches', 'PaperSize', dims_in, 'PaperPosition', [0, 0, dims_in]);
-    print(fig, filename, '-dpdf');
+    set(fig, 'Units', 'inches', 'Position', [1, 1, dims_in]); drawnow;
+    exportgraphics(fig, filename, 'ContentType', 'vector');   % keeps the on-screen layout of legends
 end
 
 function [Fp, tr, td] = sample_proverbs_events(N, gev, u_max, Fstar_mean, A_mean, k_ta, ml, sl, d_eff, g, mc, sc, s)

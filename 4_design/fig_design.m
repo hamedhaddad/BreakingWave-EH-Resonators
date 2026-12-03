@@ -25,26 +25,27 @@ h1 = plot(a, n, Ps, 'o-', 'Color', S.C1, 'MarkerFaceColor', S.C1, 'MarkerSize', 
 plot(a, R.n_opt * [1 1], [0 max(Ps) * 1.1], ':', 'Color', S.C1, 'LineWidth', 0.8);
 text(a, R.n_opt * 1.08, max(Ps) * 0.05, sprintf('$n_{\\mathrm{opt}} = %d$', round(R.n_opt)), 'FontSize', 7, 'Interpreter', 'latex');
 set(a, 'XTick', [1 10 100]);
-xlabel(a, 'number of resonators $n$', 'FontSize', S.FS, 'Interpreter', 'latex');
-ylabel(a, 'attainable power $\bar P^*$ (nW)', 'FontSize', S.FS, 'Interpreter', 'latex');
+xlabel(a, 'Number of resonators $n$', 'FontSize', S.FS, 'Interpreter', 'latex');
+ylabel(a, 'Attainable power $\bar P^*$ (nW)', 'FontSize', S.FS, 'Interpreter', 'latex');
 a2 = fig_twin(a); ylim(a2, [0 max(M) * 1.1]);
 h2 = plot(a2, n, M, 's--', 'Color', S.C2, 'MarkerSize', 3.5, 'LineWidth', 1.0);
-ylabel(a2, 'total mass $M_{\mathrm{tot}}$ (kg)', 'FontSize', S.FST, 'Interpreter', 'latex'); set(a2, 'FontSize', 7);
+ylabel(a2, 'Total mass $M_{\mathrm{tot}}$ (kg)', 'FontSize', S.FST, 'Interpreter', 'latex'); set(a2, 'FontSize', 7);
 h2d = plot(a, NaN, NaN, 's--', 'Color', S.C2, 'MarkerSize', 3.5, 'LineWidth', 1.0);   % legend sample of the mass curve
-fig_legend(a, [h1 h2d], {'power $\bar P^*(n)$', 'mass $M_{\mathrm{tot}}(n)$'}, 'northwest', 6.5, [0.04 0.72]);
+lg = fig_legend(a, [h1 h2d], {'Power $\bar P^*(n)$', 'Mass $M_{\mathrm{tot}}(n)$'}, 'northwest', 6.5, [0.04 0.72]); fit_legend(lg, 1.12);
 fig_top(a); fig_panel(a, 'a', -0.2);
 b = fig_axes(f, 3.75, 0.5, 2.3, 2.15); xlim(b, [0 1]); ylim(b, [0 1.08]);
 plot(b, mn, pn, 'o-', 'Color', S.C3, 'MarkerFaceColor', S.C3, 'MarkerSize', 3, 'LineWidth', 1.0);
 plot(b, [0 mn(ik)], [1 pn(ik)], '--', 'Color', S.C1, 'LineWidth', 0.8);      % distance from the ideal point
-text(b, 0.02, 1.03, 'ideal point', 'FontSize', 7, 'Interpreter', 'latex');
+text(b, 0.02, 1.03, 'Ideal point', 'FontSize', 7, 'Interpreter', 'latex');
 for j = 1:numel(n)
     if any(n(j) == [1 5 10 round(R.n_opt) 100])
         if j == numel(n), ha = 'right'; dx = -0.02; else, ha = 'left'; dx = 0.02; end
-        text(b, mn(j) + dx, pn(j) - 0.045, sprintf('$n = %d$', n(j)), 'FontSize', 6.5, 'HorizontalAlignment', ha, 'Interpreter', 'latex');
+        if j == 1, dy = 0.045; else, dy = -0.045; end   % n = 1 above its marker, clear of the tick labels
+        text(b, mn(j) + dx, pn(j) + dy, sprintf('$n = %d$', n(j)), 'FontSize', 6.5, 'HorizontalAlignment', ha, 'Interpreter', 'latex');
     end
 end
-xlabel(b, 'normalised mass $r_M(n)$', 'FontSize', S.FS, 'Interpreter', 'latex');
-ylabel(b, 'normalised power $r_P(n)$', 'FontSize', S.FS, 'Interpreter', 'latex');
+xlabel(b, 'Normalised mass $r_M(n)$', 'FontSize', S.FS, 'Interpreter', 'latex');
+ylabel(b, 'Normalised power $r_P(n)$', 'FontSize', S.FS, 'Interpreter', 'latex');
 fig_panel(b, 'b', -0.2);
 fig_save(f, 'number_of_resonators', outDir);
 
@@ -53,25 +54,26 @@ f = fig_new(4.6, 3.3);
 a = fig_axes(f, 0.65, 0.5, 3.15, 2.65); set(a, 'XScale', 'log', 'YScale', 'log');
 fig_cscatter(a, U, P, R.front_Ep(:) / R.lim_eps, GMAP, 3);
 plot(a, R.ref_u1, R.ref_P, 'o', 'Color', S.C1, 'MarkerFaceColor', S.C1, 'MarkerSize', 4);
-text(a, R.ref_u1, R.ref_P * 0.6, {'test', 'structure'}, 'FontSize', 7.5, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Interpreter', 'latex');
-off = [1.12 0.97; 1.15 1.0; 1.15 0.82];
-for j = 1:3
-    text(a, U(sel(j)) * off(j, 1), P(sel(j)) * off(j, 2), sprintf('D%d', j), 'FontSize', 7.5, 'Interpreter', 'latex');
+text(a, R.ref_u1 * 0.85, R.ref_P, {'Test', 'structure'}, 'FontSize', 7.5, 'HorizontalAlignment', 'right', 'VerticalAlignment', 'middle', 'Interpreter', 'latex');
+for j = 1:3   % selected designs ringed and labelled next to their markers
+    plot(a, U(sel(j)), P(sel(j)), 'o', 'Color', 'k', 'MarkerSize', 6, 'LineWidth', 0.8);
+    text(a, U(sel(j)) * 1.12, P(sel(j)), sprintf('D%d', j), 'FontSize', 7.5, 'VerticalAlignment', 'middle', 'Interpreter', 'latex');
 end
-xl = [min(U) * 0.7, max([U; R.ref_u1]) * 3]; xlim(a, xl);
-xlabel(a, 'RMS displacement $\delta_{x_1}$ (mm)', 'FontSize', S.FS, 'Interpreter', 'latex'); ylabel(a, 'mean power $\bar P$ (nW)', 'FontSize', S.FS, 'Interpreter', 'latex');
+xl = [min([U; R.ref_u1]) * 0.5, max([U; R.ref_u1]) * 2]; xlim(a, xl);
+ylim(a, [min([P; R.ref_P]) * 0.5, max([P; R.ref_P]) * 2]);   % all designs, D2 and the test structure visible
+xlabel(a, 'RMS displacement $\delta_{x_1}$ (mm)', 'FontSize', S.FS, 'Interpreter', 'latex'); ylabel(a, 'Mean power $\bar P$ (nW)', 'FontSize', S.FS, 'Interpreter', 'latex');
 fig_colorbar(f, a, GMAP, [0 1], '$\varepsilon_p / \varepsilon_p^{\mathrm{lim}}$');
 fig_save(f, 'design_pareto', outDir);
 % ---------------- Fig. 19: use of the limits along the front
 f = fig_new(4.6, 3.1);
-b = fig_axes(f, 0.6, 0.5, 3.8, 2.45); set(b, 'XScale', 'log'); ylim(b, [0 1.15]); xlim(b, [min(U) * 0.8, max(U) * 1.25]);
+b = fig_axes(f, 0.6, 0.5, 3.8, 2.45); set(b, 'XScale', 'log'); ylim(b, [0 1.4]); xlim(b, [min(U) * 0.8, max(U) * 1.25]);
 [~, o] = sort(U);
 hb = [plot(b, U(o), R.front_Ep(o) / R.lim_eps, '-', 'Color', S.C1, 'LineWidth', 1.0), ...
       plot(b, U(o), R.front_S(o) / R.lim_sig, '--', 'Color', S.C2, 'LineWidth', 1.0), ...
       plot(b, U(o), R.front_dmax(o) / R.lim_dmax, ':', 'Color', S.C3, 'LineWidth', 1.2)];
-set(b, 'XTick', [0.02 0.03 0.05 0.1 0.2 0.3 0.5]); xl = get(b, 'XLim'); plot(b, xl, [1 1], '--', 'Color', S.C8, 'LineWidth', 0.9); xlim(b, xl);
-fig_legend(b, hb, {'MFC strain $\varepsilon_p$', 'root stress $\sigma_{\mathrm{tot}}$', 'peak deflection'}, 'northwest', 7.5);
-xlabel(b, '$\delta_{x_1}$ (mm)', 'FontSize', S.FS, 'Interpreter', 'latex'); ylabel(b, 'value / limit along the front', 'FontSize', S.FS, 'Interpreter', 'latex'); fig_save(f, 'pareto_limits', outDir);
+set(b, 'XTick', [0.02 0.03 0.05 0.1 0.2 0.3 0.5]); xl = get(b, 'XLim'); hb(4) = plot(b, xl, [1 1], '--', 'Color', S.C8, 'LineWidth', 0.9); xlim(b, xl);
+lg = fig_legend(b, hb, {'MFC strain $\varepsilon_p$', 'Root stress $\sigma_{\mathrm{tot}}$\quad', 'Peak deflection', 'Allowable limit'}, 'north', 7.5); lg.NumColumns = 2; fit_legend(lg, 1.08);   % two columns above the limit line
+xlabel(b, 'RMS displacement $\delta_{x_1}$ (mm)', 'FontSize', S.FS, 'Interpreter', 'latex'); ylabel(b, 'Value / limit along the front', 'FontSize', S.FS, 'Interpreter', 'latex'); fig_save(f, 'pareto_limits', outDir);
 % ---------------- Fig. 20: design variables of the front
 f = fig_new(4.6, 3.1);
 c = fig_axes(f, 0.6, 0.5, 3.8, 2.45); xlim(c, [0.7 6.3]); ylim(c, [-0.05 1.3]);
@@ -85,7 +87,7 @@ for j = 1:3   % compact legend above the curves
     x0 = 1.3 + (j - 1) * 1.6; plot(c, x0 + [0 0.55], [1.2 1.2], lsd{j}, 'Color', cs{j}, 'LineWidth', 1.2);
     text(c, x0 + 0.65, 1.2, sprintf('D%d', j), 'FontSize', 7.5, 'VerticalAlignment', 'middle', 'Interpreter', 'latex');
 end
-ylabel(c, 'normalised value', 'FontSize', S.FS, 'Interpreter', 'latex'); 
+ylabel(c, 'Normalised value', 'FontSize', S.FS, 'Interpreter', 'latex'); 
 fig_save(f, 'pareto_variables', outDir);
 for i = 1:3, set(groot, props{i}, 'remove'); end
 end
